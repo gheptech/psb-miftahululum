@@ -81,7 +81,10 @@ class Payment extends Component
         }
 
         if ($this->paymentId) {
-            $payment = PaymentModel::find($this->paymentId);
+            $payment = PaymentModel::findOrFail($this->paymentId);
+            if ($user->type === 'adminPsb' && (string) $payment->instansi_id !== (string) $user->instansi_id) {
+                abort(403);
+            }
             $payment->update([
                 'instansi_id' => $instansiId,
                 'name' => $this->name,
@@ -102,7 +105,11 @@ class Payment extends Component
 
     public function edit($id)
     {
+        $user = Auth::user();
         $payment = PaymentModel::findOrFail($id);
+        if ($user->type === 'adminPsb' && (string) $payment->instansi_id !== (string) $user->instansi_id) {
+            abort(403);
+        }
         $this->paymentId = $payment->id;
         $this->instansi_id = $payment->instansi_id;
         $this->name = $payment->name;
@@ -110,7 +117,12 @@ class Payment extends Component
 
     public function delete($id)
     {
-        PaymentModel::findOrFail($id)->delete();
+        $user = Auth::user();
+        $payment = PaymentModel::findOrFail($id);
+        if ($user->type === 'adminPsb' && (string) $payment->instansi_id !== (string) $user->instansi_id) {
+            abort(403);
+        }
+        $payment->delete();
         $this->dispatch('notification', ['type' => 'success', 'message' => 'Pembayaran berhasil dihapus!']);
     }
 

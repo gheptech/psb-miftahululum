@@ -41,4 +41,8 @@ return [
         'whatsapp_from' => env('TWILIO_WHATSAPP_FROM'), 
     ],
 
+    'fonnte' => [
+        'api_key' => env('FONNTE_API_KEY'),
+    ],
+
 ];

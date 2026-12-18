@@ -12,11 +12,15 @@ class WhatsAppService
     public function __construct()
     {
         $this->client = new Client();
-        $this->apiKey = env('FONNTE_API_KEY'); // Ganti dengan token yang Anda dapatkan dari Fonnte atau simpan di .env
+        $this->apiKey = config('services.fonnte.api_key'); // Token Fonnte dari config/services.php
     }
 
     public function sendWhatsAppNotification($phoneNumber, $message)
     {
+        if (empty($this->apiKey) || empty($phoneNumber)) {
+            return false;
+        }
+
         $response = $this->client->request('POST', 'https://api.fonnte.com/send', [
             'headers' => [
                 'Authorization' => $this->apiKey,

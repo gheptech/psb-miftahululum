@@ -120,7 +120,8 @@
                                     <div class="mt-2">
                                         <a href="{{ route('form.pendaftaran', [
                                                 'instansi_id' => $item->instansi_id,
-                                                'nik' => $item->biodata->nik,
+                                                'nik' => $item->biodata?->nik,
+                                                'tahun_ajaran_id' => $item->tahun_ajaran_id,
                                                 'redirectUrl' => route('resume.santri', [
                                                     'userId' => $userId,
                                                 ])
@@ -587,7 +588,8 @@
                                                 <a class="btn btn-sm btn-outline-primary"
                                                     href="{{ route('form.pendaftaran', [
                                                         'instansi_id' => $instansiId,
-                                                        'nik' => $resumeUser->biodata->nik,
+                                                        'nik' => $resumeUser?->biodata?->nik ?? $biodata?->nik,
+                                                        'tahun_ajaran_id' => $tahunAjaranId,
                                                         'redirectUrl' => route('resume.santri', [
                                                             'userId' => $userId,
                                                             'open' => 'document'
@@ -706,7 +708,8 @@
                                                 <a class="btn btn-sm btn-outline-primary"
                                                     href="{{ route('form.pendaftaran', [
                                                         'instansi_id' => $instansiId,
-                                                        'nik' => $resumeUser->biodata->nik,
+                                                        'nik' => $resumeUser?->biodata?->nik ?? $biodata?->nik,
+                                                        'tahun_ajaran_id' => $tahunAjaranId,
                                                         'redirectUrl' => route('resume.santri', [
                                                             'userId' => $userId,
                                                             'open' => 'payment'

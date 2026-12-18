@@ -31,7 +31,16 @@ class Resume extends Component
         $instansi = $pendaftarans->pluck('instansi_id')->toArray();
 
         $tahunAjaranAktif = TahunAjaran::where('status', true)->first();
-        $this->tahunAjaranId = $pendaftarans->first()?->tahun_ajaran_id ?? ($tahunAjaranAktif ? $tahunAjaranAktif->id : null);
+        $activeTaId = $tahunAjaranAktif ? $tahunAjaranAktif->id : null;
+        $requestedTaId = request()->query('tahun_ajaran_id');
+
+        if ($requestedTaId) {
+            $this->tahunAjaranId = (int) $requestedTaId;
+        } elseif ($activeTaId && $pendaftarans->contains('tahun_ajaran_id', $activeTaId)) {
+            $this->tahunAjaranId = $activeTaId;
+        } else {
+            $this->tahunAjaranId = $pendaftarans->sortByDesc('tahun_ajaran_id')->first()?->tahun_ajaran_id ?? $activeTaId;
+        }
 
         $this->documents = Document::where('instansi_id', 'Semua Instansi')
             ->when($this->tahunAjaranId, fn ($q) => $q->where('tahun_ajaran_id', $this->tahunAjaranId))

@@ -13,7 +13,7 @@ class DashboardAdminSystem extends Component
 
     public function mount()
     {
-        $this->tahunAjaranId = TahunAjaran::where('status', true)->first()->id;
+        $this->tahunAjaranId = TahunAjaran::where('status', true)->value('id');
 
         $this->pendaftaranData = Instansi::with(['pendaftarans' => function ($query) {
             $query->where('tahun_ajaran_id', $this->tahunAjaranId);

@@ -82,7 +82,10 @@ class Document extends Component
         }
 
         if ($this->documentId) {
-            $document = DocumentModel::find($this->documentId);
+            $document = DocumentModel::findOrFail($this->documentId);
+            if ($user->type === 'adminPsb' && (string) $document->instansi_id !== (string) $user->instansi_id) {
+                abort(403);
+            }
             $document->update([
                 'instansi_id' => $instansiId,
                 'name' => $this->name,
@@ -103,7 +106,11 @@ class Document extends Component
 
     public function edit($id)
     {
+        $user = Auth::user();
         $document = DocumentModel::findOrFail($id);
+        if ($user->type === 'adminPsb' && (string) $document->instansi_id !== (string) $user->instansi_id) {
+            abort(403);
+        }
         $this->documentId = $document->id;
         $this->instansi_id = $document->instansi_id;
         $this->name = $document->name;
@@ -111,7 +118,12 @@ class Document extends Component
 
     public function delete($id)
     {
-        DocumentModel::findOrFail($id)->delete();
+        $user = Auth::user();
+        $document = DocumentModel::findOrFail($id);
+        if ($user->type === 'adminPsb' && (string) $document->instansi_id !== (string) $user->instansi_id) {
+            abort(403);
+        }
+        $document->delete();
         $this->dispatch('notification', ['type' => 'success', 'message' => 'Dokumen berhasil dihapus!']);
     }
 

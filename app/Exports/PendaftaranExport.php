@@ -16,6 +16,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class PendaftaranExport implements FromCollection, WithHeadings, WithMapping, WithStyles, WithTitle, WithCustomStartCell
 {
+    protected $tahunAjaranId;
     protected $tahunAjaranName;
     protected $instansiId;
     protected $instansiName;
@@ -37,19 +38,28 @@ class PendaftaranExport implements FromCollection, WithHeadings, WithMapping, Wi
 
     public function __construct($tahunAjaranId, $instansiId)
     {
-        $this->tahunAjaranName = TahunAjaran::find($tahunAjaranId)->name ?? '';
+        $this->tahunAjaranId = $tahunAjaranId;
+        $this->tahunAjaranName = $tahunAjaranId ? (TahunAjaran::find($tahunAjaranId)?->name ?? 'Semua Tahun Ajaran') : 'Semua Tahun Ajaran';
         $this->instansiId = $instansiId;
-        $this->instansiName = Instansi::find($instansiId)->name ?? '-';
+        $this->instansiName = $instansiId ? (Instansi::find($instansiId)?->name ?? '-') : 'Semua Lembaga';
     }
 
     public function collection()
     {
         $query = Pendaftaran::query()
-            ->with(['jurusan', 'instansi']);
+            ->with([
+                'jurusan',
+                'instansi',
+                'biodata.village',
+                'biodata.district',
+                'biodata.regency',
+                'biodata.province',
+                'akademik',
+                'orangtua',
+            ]);
 
-        if ($this->tahunAjaranName !== 'Unknown') {
-            $tahunAjaranId = TahunAjaran::where('name', $this->tahunAjaranName)->value('id');
-            $query->where('tahun_ajaran_id', $tahunAjaranId);
+        if ($this->tahunAjaranId) {
+            $query->where('tahun_ajaran_id', $this->tahunAjaranId);
         }
 
         if ($this->instansiId) {
@@ -138,92 +148,61 @@ class PendaftaranExport implements FromCollection, WithHeadings, WithMapping, Wi
 
     public function map($pendaftaran): array
     {
+        $biodata = $pendaftaran->biodata;
+        $akademik = $pendaftaran->akademik;
+        $orangtua = $pendaftaran->orangtua;
+
+        $tanggalLahir = $biodata?->tanggal_lahir
+            ? strtoupper(Carbon::parse($biodata->tanggal_lahir)->locale('id')->translatedFormat('d F Y'))
+            : '-';
+
+        $alamatLengkap = $biodata
+            ? trim(
+                strtoupper($biodata->alamat ?? '')
+                . ' RT ' . strtoupper($biodata->rt ?? '-')
+                . ' RW ' . strtoupper($biodata->rw ?? '-')
+                . ', ' . strtoupper($biodata->village?->name ?? '-')
+                . ', ' . strtoupper($biodata->district?->name ?? '-')
+                . ', ' . strtoupper($biodata->regency?->name ?? '-')
+                . ', ' . strtoupper($biodata->province?->name ?? '-')
+            )
+            : '-';
+
+        $row = [
+            $pendaftaran->no,
+            strtoupper($pendaftaran->no_daftar ?? '-'),
+            !empty($akademik?->nisn) ? "'" . $akademik->nisn : '-',
+            strtoupper($biodata?->name ?? '-'),
+        ];
+
         if (!$this->instansiId) {
-            return [
-                $pendaftaran->no,
-                strtoupper($pendaftaran->no_daftar),
-                !empty($pendaftaran->akademik->nisn) ?  "'" . $pendaftaran->akademik->nisn : '-',
-                strtoupper($pendaftaran->biodata->name),
-                strtoupper($pendaftaran->instansi->name),
-                !empty($pendaftaran->jurusan->name) ? strtoupper($pendaftaran->jurusan->name) : '-',
-                strtoupper($pendaftaran->biodata->tempat_lahir),
-                strtoupper(Carbon::parse($pendaftaran->biodata->tanggal_lahir)->locale('id')->translatedFormat('d F Y')),
-                strtoupper($pendaftaran->biodata->jenis_kelamin),
-
-                strtoupper($pendaftaran->biodata->alamat)
-                .' RT '. strtoupper($pendaftaran->biodata->rt)
-                .' RW '. strtoupper($pendaftaran->biodata->rw)
-                .', '. strtoupper($pendaftaran->biodata->village->name)
-                .', '. strtoupper($pendaftaran->biodata->district->name)
-                .', '. strtoupper($pendaftaran->biodata->regency->name)
-                .', '. strtoupper($pendaftaran->biodata->province->name),
-
-                strtoupper($pendaftaran->akademik->nama_sekolah_asal),
-                strtoupper($pendaftaran->akademik->alamat_sekolah_asal),
-                !empty($pendaftaran->orangtua->nomor_kk) ?  "'" . $pendaftaran->orangtua->nomor_kk : '-',
-                "'" . $pendaftaran->biodata->nik, // Convert to string
-                strtoupper($pendaftaran->biodata->anak_ke),
-                
-                !empty($pendaftaran->orangtua->nama_ayah) ?  strtoupper($pendaftaran->orangtua->nama_ayah) : '-',
-                !empty($pendaftaran->orangtua->nik_ayah) ?  "'" . $pendaftaran->orangtua->nik_ayah : '-',
-                !empty($pendaftaran->orangtua->pekerjaan_ayah) ?  strtoupper($pendaftaran->orangtua->pekerjaan_ayah) : '-',
-                
-                !empty($pendaftaran->orangtua->nama_ibu) ?  strtoupper($pendaftaran->orangtua->nama_ibu) : '-',
-                !empty($pendaftaran->orangtua->nik_ibu) ?  "'" . $pendaftaran->orangtua->nik_ibu : '-',
-                !empty($pendaftaran->orangtua->pekerjaan_ibu) ?  strtoupper($pendaftaran->orangtua->pekerjaan_ibu) : '-',
-                
-                !empty($pendaftaran->orangtua->phone_ayah) ?  strtoupper($pendaftaran->orangtua->phone_ayah) : '-',
-                !empty($pendaftaran->orangtua->phone_ibu) ?  strtoupper($pendaftaran->orangtua->phone_ibu) : '-',
-
-                strtoupper($pendaftaran->akademik->cabang_lomba),
-                strtoupper($pendaftaran->akademik->peringkat_lomba),
-                strtoupper($pendaftaran->akademik->tahun_lomba),
-                
-                strtoupper($pendaftaran->gelombang),
-            ];
+            $row[] = strtoupper($pendaftaran->instansi?->name ?? '-');
         }
 
-        return [
-            $pendaftaran->no,
-            strtoupper($pendaftaran->no_daftar),
-            !empty($pendaftaran->akademik->nisn) ?  "'" . $pendaftaran->akademik->nisn : '-',
-            strtoupper($pendaftaran->biodata->name),
-            !empty($pendaftaran->jurusan->name) ? strtoupper($pendaftaran->jurusan->name) : '-',
-            strtoupper($pendaftaran->biodata->tempat_lahir),
-            strtoupper(Carbon::parse($pendaftaran->biodata->tanggal_lahir)->locale('id')->translatedFormat('d F Y')),
-            strtoupper($pendaftaran->biodata->jenis_kelamin),
-
-            strtoupper($pendaftaran->biodata->alamat)
-            .' RT '. strtoupper($pendaftaran->biodata->rt)
-            .' RW '. strtoupper($pendaftaran->biodata->rw)
-            .', '. strtoupper($pendaftaran->biodata->village->name)
-            .', '. strtoupper($pendaftaran->biodata->district->name)
-            .', '. strtoupper($pendaftaran->biodata->regency->name)
-            .', '. strtoupper($pendaftaran->biodata->province->name),
-
-            strtoupper($pendaftaran->akademik->nama_sekolah_asal),
-            strtoupper($pendaftaran->akademik->alamat_sekolah_asal),
-            !empty($pendaftaran->orangtua->nomor_kk) ?  "'" . $pendaftaran->orangtua->nomor_kk : '-',
-            "'" . $pendaftaran->biodata->nik, // Convert to string
-            strtoupper($pendaftaran->biodata->anak_ke),
-            
-            !empty($pendaftaran->orangtua->nama_ayah) ?  strtoupper($pendaftaran->orangtua->nama_ayah) : '-',
-            !empty($pendaftaran->orangtua->nik_ayah) ?  "'" . $pendaftaran->orangtua->nik_ayah : '-',
-            !empty($pendaftaran->orangtua->pekerjaan_ayah) ?  strtoupper($pendaftaran->orangtua->pekerjaan_ayah) : '-',
-            
-            !empty($pendaftaran->orangtua->nama_ibu) ?  strtoupper($pendaftaran->orangtua->nama_ibu) : '-',
-            !empty($pendaftaran->orangtua->nik_ibu) ?  "'" . $pendaftaran->orangtua->nik_ibu : '-',
-            !empty($pendaftaran->orangtua->pekerjaan_ibu) ?  strtoupper($pendaftaran->orangtua->pekerjaan_ibu) : '-',
-            
-            !empty($pendaftaran->orangtua->phone_ayah) ?  strtoupper($pendaftaran->orangtua->phone_ayah) : '-',
-            !empty($pendaftaran->orangtua->phone_ibu) ?  strtoupper($pendaftaran->orangtua->phone_ibu) : '-',
-
-            strtoupper($pendaftaran->akademik->cabang_lomba),
-            strtoupper($pendaftaran->akademik->peringkat_lomba),
-            strtoupper($pendaftaran->akademik->tahun_lomba),
-            
-            strtoupper($pendaftaran->gelombang),
-        ];
+        return array_merge($row, [
+            !empty($pendaftaran->jurusan?->name) ? strtoupper($pendaftaran->jurusan->name) : '-',
+            strtoupper($biodata?->tempat_lahir ?? '-'),
+            $tanggalLahir,
+            strtoupper($biodata?->jenis_kelamin ?? '-'),
+            $alamatLengkap,
+            strtoupper($akademik?->nama_sekolah_asal ?? '-'),
+            strtoupper($akademik?->alamat_sekolah_asal ?? '-'),
+            !empty($orangtua?->nomor_kk) ? "'" . $orangtua->nomor_kk : '-',
+            !empty($biodata?->nik) ? "'" . $biodata->nik : '-',
+            strtoupper($biodata?->anak_ke ?? '-'),
+            !empty($orangtua?->nama_ayah) ? strtoupper($orangtua->nama_ayah) : '-',
+            !empty($orangtua?->nik_ayah) ? "'" . $orangtua->nik_ayah : '-',
+            !empty($orangtua?->pekerjaan_ayah) ? strtoupper($orangtua->pekerjaan_ayah) : '-',
+            !empty($orangtua?->nama_ibu) ? strtoupper($orangtua->nama_ibu) : '-',
+            !empty($orangtua?->nik_ibu) ? "'" . $orangtua->nik_ibu : '-',
+            !empty($orangtua?->pekerjaan_ibu) ? strtoupper($orangtua->pekerjaan_ibu) : '-',
+            !empty($orangtua?->phone_ayah) ? strtoupper($orangtua->phone_ayah) : '-',
+            !empty($orangtua?->phone_ibu) ? strtoupper($orangtua->phone_ibu) : '-',
+            strtoupper($akademik?->cabang_lomba ?? '-'),
+            strtoupper($akademik?->peringkat_lomba ?? '-'),
+            strtoupper($akademik?->tahun_lomba ?? '-'),
+            strtoupper($pendaftaran->gelombang ?? '-'),
+        ]);
     }
 
 

@@ -139,9 +139,9 @@
                                         @endif
                                     </span>
                                 </th>
-                                <th class="text-nowrap" wire:click="setSortFunctionality('user_id')">DOKUMEN
+                                <th class="text-nowrap" wire:click="setSortFunctionality('document')">DOKUMEN
                                     <span>
-                                        @if($sortByColumn === 'user_id')
+                                        @if($sortByColumn === 'document')
                                             @if($sortDirection === 'ASC')
                                                 ↑
                                             @else
@@ -152,9 +152,9 @@
                                         @endif
                                     </span>
                                 </th>
-                                <th class="text-nowrap" wire:click="setSortFunctionality('user_id')">PEMBAYARAN
+                                <th class="text-nowrap" wire:click="setSortFunctionality('payment')">PEMBAYARAN
                                     <span>
-                                        @if($sortByColumn === 'user_id')
+                                        @if($sortByColumn === 'payment')
                                             @if($sortDirection === 'ASC')
                                                 ↑
                                             @else
@@ -165,9 +165,9 @@
                                         @endif
                                     </span>
                                 </th>
-                                <th class="text-nowrap" wire:click="setSortFunctionality('user_id')">BERKAS
+                                <th class="text-nowrap" wire:click="setSortFunctionality('daftar_ulang')">BERKAS
                                     <span>
-                                        @if($sortByColumn === 'user_id')
+                                        @if($sortByColumn === 'daftar_ulang')
                                             @if($sortDirection === 'ASC')
                                                 ↑
                                             @else
@@ -178,9 +178,9 @@
                                         @endif
                                     </span>
                                 </th>
-                                <th class="text-nowrap" wire:click="setSortFunctionality('user_id')">STATUS
+                                <th class="text-nowrap" wire:click="setSortFunctionality('status')">STATUS
                                     <span>
-                                        @if($sortByColumn === 'user_id')
+                                        @if($sortByColumn === 'status')
                                             @if($sortDirection === 'ASC')
                                                 ↑
                                             @else
@@ -191,9 +191,9 @@
                                         @endif
                                     </span>
                                 </th>
-                                <th class="text-nowrap" wire:click="setSortFunctionality('user_id')">CATATAN
+                                <th class="text-nowrap" wire:click="setSortFunctionality('catatan')">CATATAN
                                     <span>
-                                        @if($sortByColumn === 'user_id')
+                                        @if($sortByColumn === 'catatan')
                                             @if($sortDirection === 'ASC')
                                                 ↑
                                             @else

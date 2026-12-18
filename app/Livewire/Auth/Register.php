@@ -42,10 +42,11 @@ class Register extends Component
         // Kirim pesan WhatsApp menggunakan Fonnte
         $phoneNumber = $this->phone;
         $tahunAjaran = TahunAjaran::where('status', true)->first();
-        $loginUrl = env('APP_URL') . '/login';
+        $tahunAjaranName = $tahunAjaran ? $tahunAjaran->name : '';
+        $loginUrl = rtrim(config('app.url'), '/') . '/login';
         // $message = "Selamat datang, *{$this->name}*! Pendaftaran akun Anda berhasil. Anda sekarang dapat Login dan mengakses dashboard di aplikasi kami untuk melengkapi biodata siswa dan orangtua, data akademik, upload Dokumen dan memilih lembaga yang dipilih. ";
         $message = "Selamat datang, *{$this->name}*!!\n\n" .
-            "Pendaftaran akun Anda di Sistem Penerimaan Santri/Siswa Baru Pondok Pesantren Miftahul Ulum Jogoloyo Demak Tahun Pelajaran {$tahunAjaran->name} BERHASIL.\n\n" .
+            "Pendaftaran akun Anda di Sistem Penerimaan Santri/Siswa Baru Pondok Pesantren Miftahul Ulum Jogoloyo Demak Tahun Pelajaran {$tahunAjaranName} BERHASIL.\n\n" .
             "Anda sekarang dapat Login : {$loginUrl} dan mengakses dashboard di aplikasi kami untuk melengkapi biodata siswa dan orangtua, akademik, Upload Dokumen dan memilih lembaga yang dipilih.";
         $whatsAppService->sendWhatsAppNotification($phoneNumber, $message);
 

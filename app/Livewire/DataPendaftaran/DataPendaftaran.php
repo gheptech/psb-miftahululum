@@ -61,11 +61,7 @@ class DataPendaftaran extends Component
 
     public function mount($instansi_id = null)
     {
-        $this->tahunAjaranId = TahunAjaran::where('status', true)->first()->id;
-        $this->document = Pendaftaran::pluck('document', 'id')->toArray();
-        $this->payment = Pendaftaran::pluck('payment', 'id')->toArray();
-        $this->daftarUlang = Pendaftaran::pluck('daftar_ulang', 'id')->toArray();
-        $this->status = Pendaftaran::pluck('status', 'id')->toArray();
+        $this->tahunAjaranId = TahunAjaran::where('status', true)->value('id');
 
         if ($instansi_id) {
             $this->instansiId = $instansi_id;
@@ -74,6 +70,26 @@ class DataPendaftaran extends Component
         } else {
             $this->instansiId = Auth::user()->instansi_id;
         }
+    }
+
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingTahunAjaranId()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingInstansiId()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingPerPage()
+    {
+        $this->resetPage();
     }
 
     public function editCatatan($pendaftaranId)
@@ -96,104 +112,75 @@ class DataPendaftaran extends Component
         $this->dispatch('hide-catatan-modal');
     }
 
-    public function downloadAllDocuments($pendaftaranId) 
-    { 
-        $pendaftaran = Pendaftaran::with('biodata', 'instansi')->find($pendaftaranId);
-        if (!$pendaftaran) { 
-            session()->flash('error', 'Document tidak ditemukan.'); 
-            return redirect()->back(); 
-        }
-
-        $userId = $pendaftaran->user_id;
-        $documents = DocumentUpload::where('user_id', $userId) 
-                                    ->where(function($query) use ($pendaftaran) { 
-                                        $query->where('instansi_id', $pendaftaran->instansi_id) 
-                                        ->orWhere('instansi_id', 'Semua Instansi'); 
-                                    }) 
-                                    ->get();
-        if ($documents->isEmpty()) { 
-            session()->flash('error', 'Dokumen tidak ditemukan untuk lembaga yang dipilih.'); 
-            return redirect()->back(); 
-        }
-
-        $instansiJudul = $pendaftaran->instansi ? $pendaftaran->instansi->judul : 'LEMBAGA'; 
-        $biodataName = $pendaftaran->biodata ? $pendaftaran->biodata->name : 'NAMA';
-
-        $zipFileName = 'DOCUMENT-' . strtoupper(str_replace(' ', '-', $instansiJudul)) . '-' . strtoupper(str_replace(' ', '-', $biodataName)) . '.zip'; 
-        $zipFilePath = storage_path('app/public/documents/' . $zipFileName);
-
-        // Membuat objek ZipArchive 
-        $zip = new \ZipArchive();
-        // Membuka atau membuat file zip 
-        if ($zip->open($zipFilePath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === TRUE) { 
-            foreach ($documents as $document) { 
-                $filePath = storage_path('app/public/documents/' . $document->file_path); 
-                if (file_exists($filePath)) { 
-                    $zip->addFile($filePath, basename($filePath)); 
-                } else { 
-                    session()->flash('error', "File tidak ditemukan: $filePath"); 
-                    return;
-                }
-            } 
-            $zip->close(); 
-            // session()->flash('success', 'File zip berhasil dibuat.');
-        } else { 
-            return response()->json(['message' => 'Gagal membuat file zip'], 500); 
-        } 
-        // Mengirimkan file zip sebagai respons unduhan 
-        // $publicUrl = asset('public/storage/documents/' . $zipFileName); 
-        $publicUrl = storage_path('app/public/documents/' .$zipFileName);
-        return response()->download($publicUrl)->deleteFileAfterSend(true); 
+    public function downloadAllDocuments($pendaftaranId)
+    {
+        return $this->downloadUploadArchive($pendaftaranId, 'documents');
     }
 
-    public function downloadAllPayments($pendaftaranId) 
-    { 
+    public function downloadAllPayments($pendaftaranId)
+    {
+        return $this->downloadUploadArchive($pendaftaranId, 'payments');
+    }
+
+    /**
+     * Download arsip ZIP dokumen atau bukti pembayaran untuk pendaftaran tertentu.
+     */
+    private function downloadUploadArchive($pendaftaranId, string $type)
+    {
+        $isDocument = $type === 'documents';
+        $label = $isDocument ? 'Dokumen' : 'Pembayaran';
+        $prefix = $isDocument ? 'DOCUMENT' : 'PEMBAYARAN';
+        $modelClass = $isDocument ? DocumentUpload::class : PaymentUpload::class;
+
         $pendaftaran = Pendaftaran::with('biodata', 'instansi')->find($pendaftaranId);
-        if (!$pendaftaran) { 
-            session()->flash('error', 'Pembayaran tidak ditemukan.'); 
-            return redirect()->back(); 
+        if (!$pendaftaran) {
+            session()->flash('error', "{$label} tidak ditemukan.");
+            return redirect()->back();
         }
 
-        $userId = $pendaftaran->user_id; 
-        $payments = PaymentUpload::where('user_id', $userId) 
-                                    ->where(function($query) use ($pendaftaran) { 
-                                        $query->where('instansi_id', $pendaftaran->instansi_id) 
-                                        ->orWhere('instansi_id', 'Semua Instansi'); 
-                                    }) 
-                                    ->get();
-        if ($payments->isEmpty()) { 
-            session()->flash('error', 'Pembayaran tidak ditemukan untuk lembaga yang dipilih.'); 
-            return redirect()->back(); 
+        $uploads = $modelClass::where('user_id', $pendaftaran->user_id)
+            ->when($pendaftaran->tahun_ajaran_id, fn ($q) => $q->where('tahun_ajaran_id', $pendaftaran->tahun_ajaran_id))
+            ->where(function ($query) use ($pendaftaran) {
+                $query->where('instansi_id', $pendaftaran->instansi_id)
+                    ->orWhere('instansi_id', 'Semua Instansi');
+            })
+            ->get();
+
+        if ($uploads->isEmpty()) {
+            session()->flash('error', "{$label} tidak ditemukan untuk lembaga yang dipilih.");
+            return redirect()->back();
         }
 
-        $instansiJudul = $pendaftaran->instansi ? $pendaftaran->instansi->judul : 'INSTANSI'; 
+        $instansiJudul = $pendaftaran->instansi ? $pendaftaran->instansi->judul : ($isDocument ? 'LEMBAGA' : 'INSTANSI');
         $biodataName = $pendaftaran->biodata ? $pendaftaran->biodata->name : 'NAMA';
 
-        $zipFileName = 'PEMBAYARAN-' . strtoupper(str_replace(' ', '-', $instansiJudul)) . '-' . strtoupper(str_replace(' ', '-', $biodataName)) . '.zip'; 
-        $zipFilePath = storage_path('app/public/payments/' . $zipFileName);
+        $zipFileName = $prefix . '-' . strtoupper(str_replace(' ', '-', $instansiJudul)) . '-' . strtoupper(str_replace(' ', '-', $biodataName)) . '.zip';
+        $zipFilePath = storage_path("app/public/{$type}/" . $zipFileName);
 
-        // Membuat objek ZipArchive 
         $zip = new \ZipArchive();
-        // Membuka atau membuat file zip 
-        if ($zip->open($zipFilePath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === TRUE) { 
-            foreach ($payments as $payment) { 
-                $filePath = storage_path('app/public/payments/' . $payment->file_path); 
-                if (file_exists($filePath)) { 
-                    $zip->addFile($filePath, basename($filePath)); 
-                } else { 
-                    session()->flash('error', "File tidak ditemukan: $filePath"); 
-                    return;
-                }
-            } 
-            $zip->close(); 
-            // session()->flash('success', 'File zip berhasil dibuat.');
-        } else { 
-            return response()->json(['message' => 'Gagal membuat file zip'], 500); 
-        } 
-        // Mengirimkan file zip sebagai respons unduhan 
-        // $publicUrl = asset('public/storage/documents/' . $zipFileName); 
-        $publicUrl = storage_path('app/public/payments/' .$zipFileName);
-        return response()->download($publicUrl)->deleteFileAfterSend(true); 
+        if ($zip->open($zipFilePath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== TRUE) {
+            return response()->json(['message' => 'Gagal membuat file zip'], 500);
+        }
+
+        $addedCount = 0;
+        foreach ($uploads as $upload) {
+            $filePath = storage_path("app/public/{$type}/" . $upload->file_path);
+            if (file_exists($filePath)) {
+                $zip->addFile($filePath, basename($filePath));
+                $addedCount++;
+            }
+        }
+        $zip->close();
+
+        if ($addedCount === 0) {
+            if (file_exists($zipFilePath)) {
+                @unlink($zipFilePath);
+            }
+            session()->flash('error', "File {$label} tidak ditemukan di penyimpanan.");
+            return redirect()->back();
+        }
+
+        return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }
 
     public function updatedDocument($value, $pendaftaranId) 
@@ -252,14 +239,16 @@ class DataPendaftaran extends Component
             $pendaftaran->save(); 
 
             if ($value == 'Diterima') {
-                $phoneNumber = $pendaftaran->biodata->phone; 
-                $instansi = $pendaftaran->instansi->name;
-                $message = "Selamat!\n\n" .
-                            "Status pendaftaran Anda di *{$instansi}* dengan nomor pendaftaran:\n*{$pendaftaran->no_daftar}*\n\n" .
-                            "telah *Diterima*.\n\n" .
-                            "Terima kasih atas kepercayaan Anda\n" .
-                            "Selamat bergabung bersama kami.";
-                $whatsAppService->sendWhatsAppNotification($phoneNumber, $message);
+                $phoneNumber = $pendaftaran->biodata?->phone;
+                $instansi = $pendaftaran->instansi?->name ?? '';
+                if ($phoneNumber) {
+                    $message = "Selamat!\n\n" .
+                                "Status pendaftaran Anda di *{$instansi}* dengan nomor pendaftaran:\n*{$pendaftaran->no_daftar}*\n\n" .
+                                "telah *Diterima*.\n\n" .
+                                "Terima kasih atas kepercayaan Anda\n" .
+                                "Selamat bergabung bersama kami.";
+                    $whatsAppService->sendWhatsAppNotification($phoneNumber, $message);
+                }
             }
 
             $this->dispatch('notification', ['type' => 'success', 'message' => 'Status Pendaftaran berhasil diperbarui.']);
@@ -280,14 +269,21 @@ class DataPendaftaran extends Component
         if ($pendaftaran) { 
             $userId = $pendaftaran->user_id; 
             $instansiId = $pendaftaran->instansi_id; 
+            $tahunAjaranId = $pendaftaran->tahun_ajaran_id;
             // Hapus dokumen terkait 
-            $documents = DocumentUpload::where('user_id', $userId)->where('instansi_id', $instansiId)->get(); 
+            $documents = DocumentUpload::where('user_id', $userId)
+                ->where('instansi_id', $instansiId)
+                ->when($tahunAjaranId, fn ($q) => $q->where('tahun_ajaran_id', $tahunAjaranId))
+                ->get(); 
             foreach ($documents as $document) { 
                 Storage::disk('public')->delete('documents/' . $document->file_path);
                 $document->delete(); // Hapus record dari database 
-                } 
+            } 
             // Hapus pembayaran terkait 
-            $payments = PaymentUpload::where('user_id', $userId)->where('instansi_id', $instansiId)->get(); 
+            $payments = PaymentUpload::where('user_id', $userId)
+                ->where('instansi_id', $instansiId)
+                ->when($tahunAjaranId, fn ($q) => $q->where('tahun_ajaran_id', $tahunAjaranId))
+                ->get(); 
             foreach ($payments as $payment) { 
                 Storage::disk('public')->delete('payments/' . $payment->file_path);
                 $payment->delete();
@@ -397,8 +393,8 @@ class DataPendaftaran extends Component
             $query->where('tahun_ajaran_id', $this->tahunAjaranId);
         }
 
-        $tahunAjaran = TahunAjaran::where('id', $this->tahunAjaranId)->first();
-        if ($this->tahunAjaranId) {
+        $tahunAjaran = $this->tahunAjaranId ? TahunAjaran::find($this->tahunAjaranId) : null;
+        if ($tahunAjaran) {
             $tahunAjaranName = str_replace('/', '-', $tahunAjaran->name);
             $tahunAjaranPdfContent = $tahunAjaran->name;
         } else {
@@ -555,8 +551,8 @@ class DataPendaftaran extends Component
             $query->where('instansi_id', $this->instansiId);
         }
 
-        $instansiQuery = Instansi::where('id', $this->instansiId)->first();
-        if ($this->instansiId) {
+        $instansiQuery = $this->instansiId ? Instansi::find($this->instansiId) : null;
+        if ($instansiQuery) {
             $instansiName = $instansiQuery->judul;
             $fileName = "DATA-PENDAFTARAN-{$tahunAjaranName}-{$instansiName}";
         } else {
@@ -591,6 +587,12 @@ class DataPendaftaran extends Component
                             ->with('biodata', 'akademik', 'orangtua', 'instansi')
                             ->orderBy($this->sortByColumn ?: 'created_at', $this->sortDirection)    
                             ->paginate($this->perPage);
+
+        // Hanya muat status baris yang sedang tampil agar tidak memuat seluruh tabel ke memori
+        $this->document = $pendaftarans->pluck('document', 'id')->toArray();
+        $this->payment = $pendaftarans->pluck('payment', 'id')->toArray();
+        $this->daftarUlang = $pendaftarans->pluck('daftar_ulang', 'id')->toArray();
+        $this->status = $pendaftarans->pluck('status', 'id')->toArray();
 
         return view('livewire.data-pendaftaran.data-pendaftaran', [
             'pendaftarans' => $pendaftarans,

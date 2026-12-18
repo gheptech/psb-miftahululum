@@ -19,7 +19,7 @@ class DashboardAdminPsb extends Component
         $user = Auth::user();
         $instansiId = $user->instansi_id;
 
-        $this->tahunAjaranId = TahunAjaran::where('status', true)->first()->id;
+        $this->tahunAjaranId = TahunAjaran::where('status', true)->value('id');
 
         // Mengambil data pendaftaran instansi berdasarkan tahun ajaran
         $this->pendaftaranData = Instansi::with(['pendaftarans' => function ($query) {
@@ -48,10 +48,10 @@ class DashboardAdminPsb extends Component
                 'judul' => $jurusan->judul,
                 'name' => $jurusan->name,
                 'pspt_pi' => $jurusan->pendaftarans->filter(function ($pendaftaran) {
-                    return $pendaftaran->biodata->jenis_kelamin == 'Perempuan';
+                    return $pendaftaran->biodata?->jenis_kelamin == 'Perempuan';
                 })->count(),
                 'pspt_pa' => $jurusan->pendaftarans->filter(function ($pendaftaran) {
-                    return $pendaftaran->biodata->jenis_kelamin == 'Laki-laki';
+                    return $pendaftaran->biodata?->jenis_kelamin == 'Laki-laki';
                 })->count(),
                 'total' => $jurusan->pendaftarans->count(),
             ];

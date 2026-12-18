@@ -15,8 +15,8 @@ class WhatsappApiKey extends Component
 
     public function mount()
     {
-        // Optionally, load the existing key from the .env file if needed
-        $this->fonte_api_key = env('FONNTE_API_KEY');
+        // Optionally, load the existing key from config/env if needed
+        $this->fonte_api_key = config('services.fonnte.api_key');
     }
 
     public function saveApiKey()

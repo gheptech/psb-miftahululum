@@ -104,10 +104,14 @@ class PendaftaranForm extends Component
         $this->instansiName = $this->instansi ? $this->instansi->name : 'Nama Instansi'; 
         $this->instansiStatus = $this->instansi ? $this->instansi->status : '-'; 
 
-        // Mengambil Tahun Ajaran Aktif
-        $tahunAjaranAktif = TahunAjaran::where('status', true)->first();
-        $this->tahunAjaranId = $tahunAjaranAktif ? $tahunAjaranAktif->id : null;
-        $this->namaTahunAjaran = $tahunAjaranAktif ? $tahunAjaranAktif->name : null;
+        // Ambil Tahun Ajaran dari query string jika ada, atau gunakan Tahun Ajaran Aktif
+        $requestedTahunAjaranId = request()->query('tahun_ajaran_id');
+        $tahunAjaran = $requestedTahunAjaranId
+            ? TahunAjaran::find($requestedTahunAjaranId)
+            : TahunAjaran::where('status', true)->first();
+        $this->tahunAjaranId = $tahunAjaran ? $tahunAjaran->id : null;
+        $this->namaTahunAjaran = $tahunAjaran ? $tahunAjaran->name : null;
+        $this->tahunAjaranName = $this->namaTahunAjaran;
 
         $this->jurusans = Jurusan::where('instansi_id', $this->instansiId)->get(); 
         $this->documents = Document::where('instansi_id', $this->instansiId)
@@ -249,10 +253,14 @@ class PendaftaranForm extends Component
             $this->nik = $biodata->nik;
         }
 
-        // Mengambil Tahun Ajaran Aktif
-        $tahunAjaranAktif = TahunAjaran::where('status', true)->first(); 
-        $this->tahunAjaranId = $tahunAjaranAktif ? $tahunAjaranAktif->id : null;
-        $this->tahunAjaranName = $tahunAjaranAktif ? $tahunAjaranAktif->name : null; // Tambahkan ini
+        // Gunakan tahun ajaran yang sudah dipilih (jika dari link edit) atau fallback ke tahun ajaran aktif
+        if (!$this->tahunAjaranId) {
+            $tahunAjaranAktif = TahunAjaran::where('status', true)->first();
+            $this->tahunAjaranId = $tahunAjaranAktif ? $tahunAjaranAktif->id : null;
+            $this->tahunAjaranName = $tahunAjaranAktif ? $tahunAjaranAktif->name : null;
+        } elseif (!$this->tahunAjaranName) {
+            $this->tahunAjaranName = TahunAjaran::find($this->tahunAjaranId)?->name;
+        }
 
 
         $this->isDocumentsComplete = $this->checkDocumentsCompletion();
@@ -396,15 +404,16 @@ class PendaftaranForm extends Component
                 ->first();
 
             if ($pendaftaran) {
-                $phoneNumber = $pendaftaran->biodata->phone; 
-                $instansi = $pendaftaran->instansi->name;
-                $statusUrl = env('APP_URL') . '/status-pendaftaran';
-                // $message = "Pendaftaran Anda di *{$instansi}* telah berhasil. berikut nomor pendaftaran anda : *{$pendaftaran->no_daftar}*, Cek status pendaftaran di link berikut: {$statusUrl}. Terima kasih.";
-                $message = "Pendaftaran Anda di *{$instansi}* BERHASIL ✅\n\n" .
-                            "Nomor Pendaftaran: \n*{$pendaftaran->no_daftar}*\n\n" .
-                            "Cek status pendaftaran melalui link berikut:\n{$statusUrl}\n\n" .
-                            "Terima kasih telah mendaftar di sistem kami.";
-                $whatsAppService->sendWhatsAppNotification($phoneNumber, $message);
+                $phoneNumber = $pendaftaran->biodata?->phone;
+                $instansi = $pendaftaran->instansi?->name ?? '';
+                $statusUrl = rtrim(config('app.url'), '/') . '/status-pendaftaran';
+                if ($phoneNumber) {
+                    $message = "Pendaftaran Anda di *{$instansi}* BERHASIL ✅\n\n" .
+                                "Nomor Pendaftaran: \n*{$pendaftaran->no_daftar}*\n\n" .
+                                "Cek status pendaftaran melalui link berikut:\n{$statusUrl}\n\n" .
+                                "Terima kasih telah mendaftar di sistem kami.";
+                    $whatsAppService->sendWhatsAppNotification($phoneNumber, $message);
+                }
             }
         } else {
             // Jika sudah terdaftar, dapatkan data pendaftaran yang ada

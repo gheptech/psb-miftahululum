@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $title .' - '. config('app.name') ?? config('app.name') }}</title>
+    <title>{{ isset($title) ? $title . ' - ' . config('app.name') : config('app.name') }}</title>
 
     <link rel="icon" href="{{ asset('logo.png') }}" type="image/png/jpg/jpeg/ico"/>
 
@@ -27,111 +27,117 @@
         }
 
         .badge-hover:hover {
-            background-color: #0056b3 !important; /* Warna latar belakang saat di-hover */
-            color: white !important; /* Warna teks saat di-hover */
+            background-color: #0056b3 !important;
+            color: white !important;
         }
+
         .small-box .inner p {
-            margin: 5px 0;  /* Mengurangi jarak antar paragraf */
+            margin: 4px 0;
         }
 
         .small-box .inner h5 {
-            margin: 10px 0;  /* Mengurangi jarak atas dan bawah untuk heading */
+            margin: 8px 0;
         }
-    </style>
-    <style>
+
+        /* Ruang aman di bawah konten agar tombol WA floating tidak menutupi tombol/pagination */
+        .content-wrapper {
+            padding-bottom: 72px;
+        }
+
         .whatsapp-button {
             position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 1000;
+            bottom: 16px;
+            right: 16px;
+            z-index: 1030;
             background-color: #25D366;
-            color: white;
-            padding: 10px 20px;
-            border-radius: 30px;
-            text-align: center;
-            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
-            transition: background-color 0.3s;
-            display: flex;
+            color: #fff !important;
+            padding: 9px 16px;
+            border-radius: 999px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+            transition: background-color 0.2s ease, transform 0.2s ease;
+            display: inline-flex;
             align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
         }
-    
+
         .whatsapp-button:hover {
-            background-color: #22C35E;
+            background-color: #1ebe5b;
+            transform: translateY(-2px);
         }
-    
+
         .whatsapp-button i {
-            font-size: 18px;
-            margin-right: 5px;
+            font-size: 1.05rem;
         }
-    </style>
-    <style>
+
+        @media (max-width: 575.98px) {
+            .whatsapp-button {
+                bottom: 12px;
+                right: 12px;
+                padding: 8px 13px;
+                font-size: 0.78rem;
+            }
+        }
+
         .alert-info-modern {
-            background-color: #e8f4fd; /* biru pastel */
+            background-color: #e8f4fd;
             color: #0c5460;
             border: 1px solid #b6e0fe;
         }
         .alert-success-modern {
-            background-color: #e6f9ed; /* hijau pastel */
+            background-color: #e6f9ed;
             color: #155724;
             border: 1px solid #b8e6c1;
         }
         .alert-warning-modern {
-            background-color: #fff8e5; /* kuning pastel */
+            background-color: #fff8e5;
             color: #856404;
             border: 1px solid #ffe8a1;
         }
         .alert-danger-modern {
-            background-color: #fdeaea; /* merah pastel */
+            background-color: #fdeaea;
             color: #721c24;
             border: 1px solid #f5c6cb;
         }
-    </style>
-    <style>
+
         .btn-icon {
             transition: background-color 0.2s ease, transform 0.2s ease;
         }
         .btn-icon:hover {
-            background-color: #e2e6ea; /* biru muda transparan */
-            transform: scale(1.1);     /* sedikit membesar saat hover */
+            background-color: #e9ecef;
+            transform: translateY(-1px);
         }
-    </style>
-    <style>
+
         .header-icon-text {
             display: inline-flex;
             align-items: center;
-            transition: color 0.3s ease, transform 0.3s ease;
+            transition: color 0.2s ease;
             cursor: pointer;
         }
-
         .header-icon-text img {
-            transition: transform 0.3s ease, filter 0.3s ease;
-        }
-
-        .header-icon-text:hover {
-            color: #17a2b8; /* warna info Bootstrap */
-            transform: translateY(-2px); /* sedikit naik */
-        }
-
-        .header-icon-text:hover img {
-            transform: scale(1.2); /* membesar saat hover */
-            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); /* efek bayangan */
-        }
-    </style>
-    <style>
-        .card-modern {
-            border-radius: 12px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
             transition: transform 0.2s ease;
         }
+        .header-icon-text:hover {
+            color: #17a2b8;
+        }
+        .header-icon-text:hover img {
+            transform: scale(1.1);
+        }
+
+        .card-modern {
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+            transition: box-shadow 0.2s ease;
+        }
         .card-modern:hover {
-            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
         }
         .card-modern .card-header {
             border-radius: 12px 12px 0 0;
-            color: #fff;
         }
 
-        /* Variasi warna header */
         .header-biodata {
             background: linear-gradient(90deg, #cce5ff, #e6f0ff);
             color: #004085;
@@ -153,51 +159,29 @@
             color: #4b0082;
         }
 
-        .badge-modern {
-            border-radius: 50px;
-            padding: 4px 12px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            transition: transform 0.2s ease;
-        }
-        .badge-modern:hover {
-            transform: scale(1.1);
-        }
-    </style>
-    <style>
         .box-profile {
             border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
             padding: 20px;
             background: #fff;
         }
         .profile-user-img {
-            border: 3px solid #17a2b8; /* warna info */
-            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 3px solid #17a2b8;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            transition: transform 0.25s ease;
         }
         .profile-user-img:hover {
-            transform: scale(1.05);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            transform: scale(1.04);
         }
-        .profile-username {
-            font-weight: 600;
-            color: #343a40;
-            margin-top: 12px;
-        }
-        .profile-register {
-            font-size: 0.9rem;
-            color: #6c757d;
-        }
-    </style>
-    <style>
         .profile-username {
             font-weight: 700;
-            color: #343a40;
+            font-size: 1.15rem;
             margin-top: 12px;
+            color: #2c3e50;
+            word-break: break-word;
         }
         .profile-register {
-            font-size: 0.9rem;
+            font-size: 0.875rem;
             color: #6c757d;
             display: flex;
             justify-content: center;
@@ -217,49 +201,39 @@
             margin-top: 6px;
             display: inline-block;
         }
-    </style>
-    <style>
-            .profile-username {
-            font-weight: 700;
-            font-size: 1.2rem;
-            background: linear-gradient(90deg, #17a2b8, #6f42c1);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-    </style>
-    <style>
+
         .list-group-modern .list-group-item {
             border: none;
-            padding: 12px 16px;
+            padding: 12px 14px;
             transition: background 0.2s ease;
             border-radius: 8px;
             margin-bottom: 8px;
         }
-
-        /* Background sesuai status */
         .list-group-modern .list-group-item.status-diterima {
-            background: #e6ffed; /* hijau pastel */
+            background: #e6ffed;
         }
         .list-group-modern .list-group-item.status-pending {
-            background: #fffbe6; /* kuning pastel */
+            background: #fffbe6;
         }
         .list-group-modern .list-group-item.status-ditolak {
-            background: #f8f9fa; /* abu-abu lembut */
+            background: #f8f9fa;
+        }
+        .list-group-modern .list-group-item:hover {
+            background: #f1f3f5;
         }
 
-        .list-group-modern .list-group-item:hover {
-            background: #f1f1f1; /* hover tetap aktif */
-        }
         .badge-modern {
             border-radius: 50px;
             padding: 4px 12px;
             font-size: 0.75rem;
             font-weight: 600;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
-            display: flex;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
+            white-space: nowrap;
         }
+
         .btn-modern {
             font-size: 0.8rem;
             font-weight: 600;
@@ -268,62 +242,112 @@
             transition: all 0.2s ease;
         }
         .btn-modern:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-        }
-    </style>
-    <style>
-        .table-resume td.text-muted {
-            width: 25%;       /* atur sesuai kebutuhan, misalnya 20–30% */
-            white-space: nowrap; /* biar label tidak pecah ke bawah */
-        }
-        .table-resume td + td {
-            width: 75%;       /* sisanya untuk value */
-        }
-    </style>
-    <style>
-        .preview-img {
-        max-width: 200px;
-        height: auto;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
         }
 
-        @media (max-width: 576px) {
-        .preview-img {
-            max-width: 100% !important;
+        .table-resume td.text-muted {
+            width: 30%;
+            white-space: nowrap;
         }
+        .table-resume td + td {
+            width: 70%;
+            word-break: break-word;
+        }
+        @media (max-width: 575.98px) {
+            .table-resume td.text-muted {
+                width: 40%;
+                white-space: normal;
+            }
+            .table-resume td + td {
+                width: 60%;
+            }
+        }
+
+        .resume-item-link {
+            display: inline-flex;
+            align-items: flex-start;
+            gap: 6px;
+            text-align: left;
+            white-space: normal;
+            line-height: 1.4;
+            padding: 2px 0;
+            font-weight: 500;
+        }
+        .resume-item-link:hover {
+            text-decoration: underline;
+        }
+
+        .upload-item-card {
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            background-color: #fcfcfd;
+        }
+
+        .preview-img {
+            max-width: 200px;
+            max-height: 220px;
+            object-fit: contain;
+            height: auto;
+            border: 1px solid #dee2e6;
+        }
+        @media (max-width: 576px) {
+            .preview-img {
+                max-width: 100% !important;
+            }
         }
 
         .skeleton-loader {
-        width: 200px;
-        height: 120px;
-        background: #e0e0e0;
-        border-radius: 4px;
-        animation: pulse 1.5s infinite;
+            width: 200px;
+            height: 120px;
+            background: #e0e0e0;
+            border-radius: 6px;
+            animation: pulse 1.5s infinite;
         }
-
         @keyframes pulse {
-        0% { opacity: 1; }
-        50% { opacity: 0.4; }
-        100% { opacity: 1; }
+            0% { opacity: 1; }
+            50% { opacity: 0.4; }
+            100% { opacity: 1; }
         }
 
-        /* Fade-in effect */
         .fade-in {
-        opacity: 0;
-        animation: fadeIn 0.8s ease-in forwards;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-in forwards;
+        }
+        @keyframes fadeIn {
+            to { opacity: 1; }
         }
 
-        @keyframes fadeIn {
-        to { opacity: 1; }
-        }
-    </style>
-    <style>
         @media (max-width: 767.98px) {
             .instansi-col {
-                border-top: 1px solid #dee2e6; /* warna abu tipis */
+                border-top: 1px solid #dee2e6;
                 padding-top: 1rem;
                 margin-top: 1rem;
             }
+        }
+
+        .page-header {
+            margin-bottom: 0.5rem;
+        }
+        .page-title {
+            display: inline-block;
+            font-size: clamp(1.05rem, 2.2vw, 1.4rem);
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #fff;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            padding: .35rem .85rem;
+            border-radius: 8px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+            margin-bottom: 0;
+        }
+        .page-info {
+            display: block;
+            margin-top: .35rem;
+            font-size: .85rem;
+            color: #6c757d;
         }
     </style>
     @livewireStyles
@@ -340,69 +364,16 @@
         <div class="content-wrapper">
             <div class="content-header">
                 <div class="container-fluid">
-                    <div class="row mb-2">
-                        <style>
-                            .page-header {
-                                margin-bottom: 1rem;
-                            }
-                            .page-title {
-                                display: inline-block;
-                                font-size: 1.6rem;
-                                font-weight: 700;
-                                text-transform: uppercase;
-                                color: #fff;
-                                background: linear-gradient(90deg, #667eea, #764ba2);
-                                padding: .3rem .8rem;
-                                border-radius: 6px;
-                                box-shadow: 0 3px 8px rgba(0,0,0,0.2);
-                                position: relative;
-                                animation: slideIn 0.6s ease-out;
-                                transition: transform 0.3s ease, box-shadow 0.3s ease;
-                            }
-                            .page-title:hover {
-                                transform: translateY(-3px) scale(1.05);
-                                box-shadow: 0 6px 15px rgba(0,0,0,0.25);
-                            }
-                            .page-title::after {
-                                content: "";
-                                position: absolute;
-                                bottom: -6px;
-                                left: 0;
-                                width: 100%;
-                                height: 3px;
-                                background: linear-gradient(90deg, #667eea, #764ba2);
-                                border-radius: 3px;
-                                opacity: 0;
-                                transition: opacity 0.3s ease;
-                            }
-                            .page-title:hover::after {
-                                opacity: 1;
-                            }
-                            .page-info {
-                                display: block;
-                                margin-top: .4rem;
-                                font-size: .95rem;
-                                color: #6c757d;
-                                animation: fadeUp 0.8s ease-out;
-                            }
-
-                            @keyframes slideIn {
-                                from { transform: translateX(-20px); opacity: 0; }
-                                to { transform: translateX(0); opacity: 1; }
-                            }
-                            @keyframes fadeUp {
-                                from { transform: translateY(10px); opacity: 0; }
-                                to { transform: translateY(0); opacity: 1; }
-                            }
-                        </style>
-
+                    <div class="row mb-2 align-items-center">
                         <div class="col-sm-6 page-header">
                             <h1 class="page-title">{{ $title ?? '' }}</h1>
-                            <span class="page-info">{{ $infoPage ?? '' }}</span>
+                            @if(isset($infoPage) && trim((string) $infoPage) !== '')
+                                <span class="page-info">{{ $infoPage }}</span>
+                            @endif
                         </div>
                         @isset($breadcrumb)
                             <div class="col-sm-6">
-                                <ol class="breadcrumb float-sm-right">
+                                <ol class="breadcrumb float-sm-right mb-0">
                                     <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
                                     <li class="breadcrumb-item active">{{ $breadcrumb }}</li>
                                 </ol>
@@ -518,8 +489,8 @@
         $('#documentModal').on('show.bs.modal', function (event) {
             var button = $(event.relatedTarget);
             var filepath = button.data('filepath');
-            var filename = button.data('filename');
-            var filetype = button.data('filetype').toLowerCase();
+            var filename = button.data('filename') || 'Dokumen';
+            var filetype = (button.data('filetype') || '').toString().toLowerCase();
 
             var modal = $(this);
             modal.find('.modal-title').text(filename);

@@ -4,11 +4,9 @@
 
 <section class="content">
     <div class="container-fluid">
-        <div class="row">
-            <div class="col-sm-3"></div>
-    
-            <div class="col-sm-6">
-                <div class="card">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-8">
+                <div class="card card-primary card-outline">
                     @if ($instansiStatus == 'Ditutup')
                     <div class="card-header text-center d-flex flex-column align-items-center">
                         <h3 class="card-title text-bold text-indigo text-uppercase">
@@ -189,150 +187,141 @@
 
                             <!-- Form Dokumen -->
                             @if($documents->isNotEmpty())
+                                <h6 class="text-uppercase text-bold text-info mt-4 mb-3">
+                                    <i class="fas fa-file-alt mr-1"></i> Dokumen Lembaga <small class="text-muted text-lowercase font-weight-normal">(Maks. 2 MB • pdf, jpg, jpeg, png, jfif)</small>
+                                </h6>
                                 @foreach ($documents as $index => $document)
-                                    <div class="form-group">
-                                        <label for="doc_file_{{ $document->id }}">{{ $document->name }}</label>
-                                        <div class="col-sm-12">
-                                            <div class="d-flex flex-wrap flex-md-row flex-column align-items-center">
-                                                <!-- Existing file -->
-                                                <div class="mb-2 mr-md-3">
-                                                    @if (isset($existingDocumentFiles[$document->id]) && $existingDocumentFiles[$document->id])
-                                                        @php
-                                                            $extensionDocument = pathinfo($existingDocumentFiles[$document->id], PATHINFO_EXTENSION);
-                                                        @endphp
-
-                                                        @if (in_array($extensionDocument, ['jpg','jpeg','png','jfif']))
-                                                            <a href="{{ asset('storage/documents/' . $existingDocumentFiles[$document->id]) }}" target="_blank">
-                                                                <img src="{{ asset('storage/documents/' . $existingDocumentFiles[$document->id]) }}"
-                                                                    alt="{{ $document->name }}"
-                                                                    class="preview-img img-fluid rounded fade-in">
-                                                            </a>
-                                                        @elseif ($extensionDocument === 'pdf')
-                                                            <a href="{{ asset('storage/documents/' . $existingDocumentFiles[$document->id]) }}" target="_blank" class="btn btn-sm btn-outline-danger">
-                                                                <i class="fas fa-file-pdf"></i> Lihat PDF
-                                                            </a>
-                                                        @else
-                                                            <a href="{{ asset('storage/documents/' . $existingDocumentFiles[$document->id]) }}" target="_blank" class="btn btn-sm btn-outline-secondary">
-                                                                <i class="fas fa-file"></i> {{ strtoupper($extensionDocument) }} File
-                                                            </a>
-                                                        @endif
+                                    <div class="upload-item-card">
+                                        <label class="font-weight-bold d-block mb-2" for="doc_file_{{ $document->id }}">{{ $document->name }}</label>
+                                        <div class="d-flex flex-wrap align-items-center" style="gap: 12px;">
+                                            @if (isset($existingDocumentFiles[$document->id]) && $existingDocumentFiles[$document->id])
+                                                @php
+                                                    $extensionDocument = strtolower(pathinfo($existingDocumentFiles[$document->id], PATHINFO_EXTENSION));
+                                                @endphp
+                                                <div>
+                                                    <small class="d-block text-muted mb-1">File saat ini:</small>
+                                                    @if (in_array($extensionDocument, ['jpg','jpeg','png','jfif']))
+                                                        <a href="{{ asset('storage/documents/' . $existingDocumentFiles[$document->id]) }}" target="_blank">
+                                                            <img src="{{ asset('storage/documents/' . $existingDocumentFiles[$document->id]) }}"
+                                                                alt="{{ $document->name }}"
+                                                                class="preview-img img-fluid rounded fade-in">
+                                                        </a>
+                                                    @elseif ($extensionDocument === 'pdf')
+                                                        <a href="{{ asset('storage/documents/' . $existingDocumentFiles[$document->id]) }}" target="_blank" class="btn btn-sm btn-outline-danger">
+                                                            <i class="fas fa-file-pdf mr-1"></i> Lihat PDF
+                                                        </a>
+                                                    @else
+                                                        <a href="{{ asset('storage/documents/' . $existingDocumentFiles[$document->id]) }}" target="_blank" class="btn btn-sm btn-outline-secondary">
+                                                            <i class="fas fa-file mr-1"></i> {{ strtoupper($extensionDocument) }} File
+                                                        </a>
                                                     @endif
                                                 </div>
+                                            @endif
 
-                                                <!-- Panah -->
-                                                @if (isset($documentFiles[$index]) && isset($documentPreviews[$index]))
-                                                    {{-- <div class="mx-2 text-center d-none d-md-block">➤</div> --}}
-                                                    @if (isset($existingDocumentFiles[$document->id]) && isset($documentPreviews[$index]))
-                                                        <div class="mx-2 text-center d-none d-md-block">➤</div>
-                                                    @endif
-                                                    <div class="mb-2">
-                                                        @if (strpos($documentPreviews[$index], 'tidak dapat ditampilkan pratinjau') !== false)
-                                                            {{ $documentPreviews[$index] }}
-                                                            <a href="{{ $documentPreviews[$index] }}" target="_blank">Unduh File</a>
-                                                        @else
-                                                            <img src="{{ $documentPreviews[$index] }}"
-                                                                alt="Preview"
-                                                                class="preview-img img-fluid rounded fade-in">
-                                                        @endif
-                                                    </div>
+                                            @if (isset($documentFiles[$index]) && isset($documentPreviews[$index]))
+                                                @if (isset($existingDocumentFiles[$document->id]) && isset($documentPreviews[$index]))
+                                                    <div class="text-muted font-weight-bold d-none d-sm-block">➤</div>
                                                 @endif
-                                            </div>
+                                                <div>
+                                                    <small class="d-block text-success font-weight-bold mb-1">File baru:</small>
+                                                    @if (strpos($documentPreviews[$index], 'tidak dapat ditampilkan pratinjau') !== false)
+                                                        <span class="badge badge-info p-2">{{ $documentPreviews[$index] }}</span>
+                                                    @else
+                                                        <img src="{{ $documentPreviews[$index] }}"
+                                                            alt="Preview"
+                                                            class="preview-img img-fluid rounded fade-in">
+                                                    @endif
+                                                </div>
+                                            @endif
+                                        </div>
 
-                                            <!-- Skeleton loader saat upload -->
-                                            <div wire:loading wire:target="documentFiles.{{ $index }}" class="mt-2">
-                                                <div class="skeleton-loader"></div>
-                                            </div>
+                                        <div wire:loading wire:target="documentFiles.{{ $index }}" class="mt-2">
+                                            <div class="skeleton-loader"></div>
+                                        </div>
 
-                                            <div>
-                                                {{-- <input type="file" id="file_{{ $document->id }}" wire:model="documentFiles.{{ $index }}" {{ $hasSearched && !$isDocumentsComplete ? 'disabled' : '' }}> --}}
-                                                <input type="file" id="doc_file_{{ $document->id }}" wire:model="documentFiles.{{ $index }}">
-                                                @error('documentFiles.' . $index) <span class="text-danger text-sm">{{ $message }}</span> @enderror
-                                            </div>
+                                        <div class="mt-2">
+                                            <input type="file" id="doc_file_{{ $document->id }}" wire:model="documentFiles.{{ $index }}" class="form-control-file form-control-sm">
+                                            @error('documentFiles.' . $index) <span class="text-danger text-sm d-block mt-1">{{ $message }}</span> @enderror
                                         </div>
                                     </div>
-                                    <hr style="border: 0; height: 3px; background-color: #000; margin-top: 20px; margin-bottom: 20px;">
                                 @endforeach
                             @endif
                     
                             <!-- Form Pembayaran -->
                             @if($payments->isNotEmpty())
+                                <h6 class="text-uppercase text-bold text-info mt-4 mb-3">
+                                    <i class="fas fa-receipt mr-1"></i> Bukti Pembayaran <small class="text-muted text-lowercase font-weight-normal">(Maks. 2 MB • pdf, jpg, jpeg, png, jfif)</small>
+                                </h6>
                                 @foreach ($payments as $index => $payment)
-                                    <div class="form-group">
-                                        <label for="pay_file_{{ $payment->id }}">{{ $payment->name }}</label>
-                                        <div class="col-sm-12">
-                                            <div class="d-flex flex-wrap flex-md-row flex-column align-items-center">
-                                                <!-- Existing file -->
-                                                <div class="mb-2 mr-md-3">
-                                                    @if (isset($existingPaymentFiles[$payment->id]) && $existingPaymentFiles[$payment->id])
-                                                        @php
-                                                            $extensionPayment = pathinfo($existingPaymentFiles[$payment->id], PATHINFO_EXTENSION);
-                                                        @endphp
-
-                                                        @if (in_array($extensionPayment, ['jpg','jpeg','png','jfif']))
-                                                            <a href="{{ asset('storage/payments/' . $existingPaymentFiles[$payment->id]) }}" target="_blank">
-                                                                <img src="{{ asset('storage/payments/' . $existingPaymentFiles[$payment->id]) }}"
-                                                                    alt="{{ $payment->name }}"
-                                                                    class="preview-img img-fluid rounded fade-in">
-                                                            </a>
-                                                        @elseif ($extensionPayment === 'pdf')
-                                                            <a href="{{ asset('storage/payments/' . $existingPaymentFiles[$payment->id]) }}" target="_blank" class="btn btn-sm btn-outline-danger">
-                                                                <i class="fas fa-file-pdf"></i> Lihat PDF
-                                                            </a>
-                                                        @else
-                                                            <a href="{{ asset('storage/payments/' . $existingPaymentFiles[$payment->id]) }}" target="_blank" class="btn btn-sm btn-outline-secondary">
-                                                                <i class="fas fa-file"></i> {{ strtoupper($extensionPayment) }} File
-                                                            </a>
-                                                        @endif
+                                    <div class="upload-item-card">
+                                        <label class="font-weight-bold d-block mb-2" for="pay_file_{{ $payment->id }}">{{ $payment->name }}</label>
+                                        <div class="d-flex flex-wrap align-items-center" style="gap: 12px;">
+                                            @if (isset($existingPaymentFiles[$payment->id]) && $existingPaymentFiles[$payment->id])
+                                                @php
+                                                    $extensionPayment = strtolower(pathinfo($existingPaymentFiles[$payment->id], PATHINFO_EXTENSION));
+                                                @endphp
+                                                <div>
+                                                    <small class="d-block text-muted mb-1">File saat ini:</small>
+                                                    @if (in_array($extensionPayment, ['jpg','jpeg','png','jfif']))
+                                                        <a href="{{ asset('storage/payments/' . $existingPaymentFiles[$payment->id]) }}" target="_blank">
+                                                            <img src="{{ asset('storage/payments/' . $existingPaymentFiles[$payment->id]) }}"
+                                                                alt="{{ $payment->name }}"
+                                                                class="preview-img img-fluid rounded fade-in">
+                                                        </a>
+                                                    @elseif ($extensionPayment === 'pdf')
+                                                        <a href="{{ asset('storage/payments/' . $existingPaymentFiles[$payment->id]) }}" target="_blank" class="btn btn-sm btn-outline-danger">
+                                                            <i class="fas fa-file-pdf mr-1"></i> Lihat PDF
+                                                        </a>
+                                                    @else
+                                                        <a href="{{ asset('storage/payments/' . $existingPaymentFiles[$payment->id]) }}" target="_blank" class="btn btn-sm btn-outline-secondary">
+                                                            <i class="fas fa-file mr-1"></i> {{ strtoupper($extensionPayment) }} File
+                                                        </a>
                                                     @endif
                                                 </div>
+                                            @endif
 
-                                                <!-- Panah -->
-                                                @if (isset($paymentFiles[$index]) && isset($paymentPreviews[$index]))
-                                                    {{-- <div class="mx-2 text-center d-none d-md-block">➤</div> --}}
-                                                    @if (isset($existingPaymentFiles[$payment->id]) && isset($paymentPreviews[$index]))
-                                                        <div class="mx-2 text-center d-none d-md-block">➤</div>
-                                                    @endif
-                                                    <div class="mb-2">
-                                                        @if (strpos($paymentPreviews[$index], 'tidak dapat ditampilkan pratinjau') !== false)
-                                                            {{ $paymentPreviews[$index] }}
-                                                            <a href="{{ $paymentPreviews[$index] }}" target="_blank">Unduh File</a>
-                                                        @else
-                                                            <img src="{{ $paymentPreviews[$index] }}"
-                                                                alt="Preview"
-                                                                class="preview-img img-fluid rounded fade-in">
-                                                        @endif
-                                                    </div>
+                                            @if (isset($paymentFiles[$index]) && isset($paymentPreviews[$index]))
+                                                @if (isset($existingPaymentFiles[$payment->id]) && isset($paymentPreviews[$index]))
+                                                    <div class="text-muted font-weight-bold d-none d-sm-block">➤</div>
                                                 @endif
-                                            </div>
+                                                <div>
+                                                    <small class="d-block text-success font-weight-bold mb-1">File baru:</small>
+                                                    @if (strpos($paymentPreviews[$index], 'tidak dapat ditampilkan pratinjau') !== false)
+                                                        <span class="badge badge-info p-2">{{ $paymentPreviews[$index] }}</span>
+                                                    @else
+                                                        <img src="{{ $paymentPreviews[$index] }}"
+                                                            alt="Preview"
+                                                            class="preview-img img-fluid rounded fade-in">
+                                                    @endif
+                                                </div>
+                                            @endif
+                                        </div>
 
-                                            <!-- Skeleton loader saat upload -->
-                                            <div wire:loading wire:target="paymentFiles.{{ $index }}" class="mt-2">
-                                                <div class="skeleton-loader"></div>
-                                            </div>
+                                        <div wire:loading wire:target="paymentFiles.{{ $index }}" class="mt-2">
+                                            <div class="skeleton-loader"></div>
+                                        </div>
 
-                                            <div>
-                                                {{-- <input type="file" id="file_{{ $payment->id }}" wire:model="paymentFiles.{{ $index }}" {{ $hasSearched && !$isPaymentsComplete ? 'disabled' : '' }}> --}}
-                                                <input type="file" id="pay_file_{{ $payment->id }}" wire:model="paymentFiles.{{ $index }}">
-                                                @error('paymentFiles.' . $index) <span class="text-danger text-sm">{{ $message }}</span> @enderror
-                                            </div>
+                                        <div class="mt-2">
+                                            <input type="file" id="pay_file_{{ $payment->id }}" wire:model="paymentFiles.{{ $index }}" class="form-control-file form-control-sm">
+                                            @error('paymentFiles.' . $index) <span class="text-danger text-sm d-block mt-1">{{ $message }}</span> @enderror
                                         </div>
                                     </div>
-                                    <hr style="border: 0; height: 3px; background-color: #000; margin-top: 20px; margin-bottom: 20px;">
                                 @endforeach
                             @endif
                         </div>
-                        <div class="card-footer">
-                            <div class="float-left">
-                                {{-- <a href="{{ route('data.pendaftaran') }}" class="btn btn-xs btn-outline-dark">{{ __('Kembali') }}</a> --}}
-                                <a href="{{ $redirectUrl }}" class="btn btn-xs btn-outline-dark">Kembali</a>
-                            </div>
-                            <div class="float-right">
-                                {{-- <button type="button" class="btn btn-xs btn-danger" wire:click="resetForm" {{ $hasSearched && !$isPaymentsComplete ? 'disabled' : '' }}>{{ __('Reset') }}</button> --}}
-                                <button type="button" class="btn btn-xs btn-danger" wire:click="resetForm">{{ __('Reset') }}</button>
-                                {{-- <button type="submit" class="btn btn-xs btn-primary">{{ $isRegistered ? __('Perbarui') : __('Daftar') }}</button> --}}
-                                {{-- <button type="submit" class="btn btn-xs btn-primary" {{ $hasSearched && !$isPaymentsComplete ? 'disabled' : '' }}> --}}
-                                <button type="submit" class="btn btn-xs btn-primary">
-                                    {{ $isRegistered ? __('Perbarui') : __('Daftar') }}
+                        <div class="card-footer d-flex justify-content-between align-items-center">
+                            <a href="{{ $redirectUrl }}" class="btn btn-sm btn-outline-dark">
+                                <i class="fas fa-arrow-left mr-1"></i> Kembali
+                            </a>
+                            <div>
+                                <button type="button" class="btn btn-sm btn-danger mr-1" wire:click="resetForm">{{ __('Reset') }}</button>
+                                <button type="submit" class="btn btn-sm btn-primary" wire:loading.attr="disabled" wire:target="save,documentFiles,paymentFiles">
+                                    <span wire:loading.remove wire:target="save">
+                                        <i class="fas fa-save mr-1"></i> {{ $isRegistered ? __('Perbarui') : __('Daftar') }}
+                                    </span>
+                                    <span wire:loading wire:target="save">
+                                        <i class="fas fa-spinner fa-spin mr-1"></i> Menyimpan...
+                                    </span>
                                 </button>
                             </div>
                         </div> 

@@ -49,28 +49,28 @@
 </style>
 <div class="row">
     @foreach($pendaftaranData as $index => $instansi)
-    <div class="col-lg-3 col-6">
-        <div class="small-box bg-maroon">
+    <div class="col-12 col-sm-6 col-lg-3 mb-3">
+        <div class="small-box bg-maroon h-100 mb-0 d-flex flex-column justify-content-between">
             <div class="inner">
-            <h4 class="mt-1 text-bold">PENDAFTAR: {{ $instansi['total_pendaftar'] }}</h4>
-            <p class="m-0 text-sm">Pending: {{ $instansi['total_pending'] }}</p>
-            <p class="m-0 text-sm">Diterima: {{ $instansi['total_diterima'] }}</p>
-            <p class="m-0 text-sm">Status Pendaftaran: <b>{{ $instansi['status'] }}</b></p>
+                <h4 class="mt-1 text-bold">PENDAFTAR: {{ $instansi['total_pendaftar'] }}</h4>
+                <p class="m-0 text-sm">Pending: {{ $instansi['total_pending'] }}</p>
+                <p class="m-0 text-sm">Diterima: {{ $instansi['total_diterima'] }}</p>
+                <p class="m-0 text-sm">Status Pendaftaran: <b>{{ $instansi['status'] }}</b></p>
             </div>
             <div class="icon">
-            <i class="ion ion-person-add"></i>
+                <i class="ion ion-person-add"></i>
             </div>
             <a href="{{ route('data.pendaftaran') }}" class="small-box-footer"> 
-            {{ Auth::user()->instansi->name }} 
-            <i class="fas fa-arrow-circle-right"></i> 
+                {{ Auth::user()->instansi?->name ?? $instansi['name'] }} 
+                <i class="fas fa-arrow-circle-right"></i> 
             </a>
         </div>
     </div>
     @endforeach
 
     @foreach($pendaftaranJurusan as $data)
-        <div class="col-lg-3 col-6">
-            <div class="small-box bg-info" style="min-height: 150px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div class="col-12 col-sm-6 col-lg-3 mb-3">
+            <div class="small-box bg-info h-100 mb-0 d-flex flex-column justify-content-between" style="min-height: 150px;">
                 <div class="inner">
                     <h4 class="mt-1 text-bold">REKAP JURUSAN</h4>
                     <p class="m-0 text-sm text-bold">{{ $data['name'] }}</p>
@@ -87,62 +87,59 @@
         </div>
     @endforeach
 
-    <div class="col-lg-3 col-6">
-        <div class="small-box bg-success" style="min-height: 150px; display: flex; flex-direction: column; justify-content: space-between;">
+    <div class="col-12 col-sm-6 col-lg-3 mb-3">
+        <div class="small-box bg-success h-100 mb-0 d-flex flex-column justify-content-between" style="min-height: 150px;">
             <div class="inner">
-            <h4 class="mt-1 text-bold">PENDAFTARAN SANTRI</h4>
-            <p>Form Pendaftaran</p>
+                <h4 class="mt-1 text-bold">PENDAFTARAN SANTRI</h4>
+                <p>Form Pendaftaran</p>
             </div>
             <div class="icon">
-            <i class="far fa-file"></i>
+                <i class="far fa-file"></i>
             </div>
             <a href="{{ route('pendaftaran') }}" class="small-box-footer">
-            More info <i class="fas fa-arrow-circle-right"></i>
+                Buka Form <i class="fas fa-arrow-circle-right"></i>
             </a>
         </div>
     </div>
-    <div class="col-lg-3 col-6">
-        <div class="small-box bg-primary" style="min-height: 150px; display: flex; flex-direction: column; justify-content: space-between;">
+    <div class="col-12 col-sm-6 col-lg-3 mb-3">
+        <div class="small-box bg-primary h-100 mb-0 d-flex flex-column justify-content-between" style="min-height: 150px;">
             <div class="inner">
-            <h4 class="mt-1 text-bold">JURUSAN</h4>
-
-            <p>Setting Jurusan</p>
+                <h4 class="mt-1 text-bold">JURUSAN</h4>
+                <p>Pengaturan Jurusan</p>
             </div>
             <div class="icon">
-            <i class="fas fa-code-branch"></i>
+                <i class="fas fa-code-branch"></i>
             </div>
             <a href="{{ route('jurusan') }}" class="small-box-footer">
-            More info <i class="fas fa-arrow-circle-right"></i>
+                Kelola Jurusan <i class="fas fa-arrow-circle-right"></i>
             </a>
         </div>
     </div>
-    <div class="col-lg-3 col-6">
-        <div class="small-box bg-primary" style="min-height: 150px; display: flex; flex-direction: column; justify-content: space-between;">
+    <div class="col-12 col-sm-6 col-lg-3 mb-3">
+        <div class="small-box bg-primary h-100 mb-0 d-flex flex-column justify-content-between" style="min-height: 150px;">
             <div class="inner">
-            <h4 class="mt-1 text-bold">DOCUMENT</h4>
-
-            <p>Setting Document</p>
+                <h4 class="mt-1 text-bold">DOKUMEN</h4>
+                <p>Pengaturan Dokumen</p>
             </div>
             <div class="icon">
-            <i class="fas fa-file"></i>
+                <i class="fas fa-file"></i>
             </div>
             <a href="{{ route('document') }}" class="small-box-footer">
-            More info <i class="fas fa-arrow-circle-right"></i>
+                Kelola Dokumen <i class="fas fa-arrow-circle-right"></i>
             </a>
         </div>
     </div>
-    <div class="col-lg-3 col-6">
-        <div class="small-box bg-primary" style="min-height: 150px; display: flex; flex-direction: column; justify-content: space-between;">
+    <div class="col-12 col-sm-6 col-lg-3 mb-3">
+        <div class="small-box bg-primary h-100 mb-0 d-flex flex-column justify-content-between" style="min-height: 150px;">
             <div class="inner">
-            <h4 class="mt-1 text-bold">PEMBAYARAN</h4>
-
-            <p>Setting Pembayaran</p>
+                <h4 class="mt-1 text-bold">PEMBAYARAN</h4>
+                <p>Pengaturan Pembayaran</p>
             </div>
             <div class="icon">
-            <i class="fas fa-wallet"></i>
+                <i class="fas fa-wallet"></i>
             </div>
             <a href="{{ route('payment') }}" class="small-box-footer">
-            More info <i class="fas fa-arrow-circle-right"></i>
+                Kelola Pembayaran <i class="fas fa-arrow-circle-right"></i>
             </a>
         </div>
     </div>

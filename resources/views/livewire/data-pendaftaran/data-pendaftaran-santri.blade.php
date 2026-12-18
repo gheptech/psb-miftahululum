@@ -70,14 +70,14 @@
                         <tr>
                             <td data-label="No.">{{ $index + 1 }}</td>
                             <td data-label="No Pendaftaran">{{ $pendaftaran->no_daftar }}</td>
-                            <td data-label="NIK">{{ $pendaftaran->biodata->nik }}</td>
+                            <td data-label="NIK">{{ $pendaftaran->biodata?->nik ?? '-' }}</td>
                             <td data-label="Nama">
                                 <a href="{{ route('resume.santri', ['userId' => $pendaftaran->user_id]) }}" 
                                     class="text-primary fw-semibold">
                                     {{ $pendaftaran->biodata ? $pendaftaran->biodata->name : '-' }}
                                 </a>
                             </td>
-                            <td data-label="Lembaga">{{ $pendaftaran->instansi->name }}</td>
+                            <td data-label="Lembaga">{{ $pendaftaran->instansi?->name ?? '-' }}</td>
                             <td data-label="Tanggal Daftar">{{ $pendaftaran->created_at->locale('id')->translatedFormat('d F Y') }}</td>
                             <td data-label="Status">
                                 @if ($pendaftaran->status == 'Pending')

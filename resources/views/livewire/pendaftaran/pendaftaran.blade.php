@@ -50,7 +50,7 @@
     <div class="container-fluid">
         <div class="row">
             @foreach($pendaftaranData as $index => $instansi)
-                <div class="col-lg-3 col-6 mb-4">
+                <div class="col-12 col-sm-6 col-lg-3 mb-4">
                     <div class="card h-100 shadow-sm border-0 rounded-lg 
                                 hover-card text-white" 
                         style="background: linear-gradient(135deg,#667eea,#764ba2);">
@@ -58,13 +58,13 @@
                             <div>
                                 <h5 class="fw-bold mb-2">{{ $instansi['name'] }}</h5>
                                 <p class="mb-1">Total: {{ $instansi['total_pendaftar'] }}</p>
-                                <span class="badge bg-warning">Pending: {{ $instansi['total_pending'] }}</span>
+                                <span class="badge bg-warning text-dark">Pending: {{ $instansi['total_pending'] }}</span>
                                 <span class="badge bg-success">Diterima: {{ $instansi['total_diterima'] }}</span>
-                                <p class="mt-2">Status: <b>{{ $instansi['status'] }}</b></p>
+                                <p class="mt-2 mb-0">Status: <b>{{ $instansi['status'] }}</b></p>
                             </div>
                             <a href="{{ route('form.pendaftaran', ['instansi_id' => $instansi['id'], 'redirectUrl' => route('pendaftaran')]) }}" 
                             class="btn btn-light btn-sm mt-3 fw-bold">
-                                Daftar <i class="fas fa-arrow-circle-right"></i>
+                                Daftar <i class="fas fa-arrow-circle-right ml-1"></i>
                             </a>
                         </div>
                     </div>

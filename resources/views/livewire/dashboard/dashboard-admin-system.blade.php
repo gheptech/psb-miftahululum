@@ -26,14 +26,14 @@
     @endphp
 
     @foreach($pendaftaranData as $index => $instansi)
-        <div class="col-lg-3 col-6 mb-4">
-            <div class="card dashboard-card shadow-sm rounded h-100" style="background: {{ $colors[$index % count($colors)] }};">
+        <div class="col-12 col-sm-6 col-lg-3 mb-4">
+            <div class="card dashboard-card shadow-sm rounded h-100 border-0" style="background: {{ $colors[$index % count($colors)] }};">
                 <div class="card-body text-white d-flex flex-column justify-content-between">
                     <div>
                         <h4 class="font-weight-bold mb-1">{{ $instansi['total_pendaftar'] }}</h4>
                         <p class="mb-1">Pendaftar</p>
-                        <small>Pending: {{ $instansi['total_pending'] }} | Diterima: {{ $instansi['total_diterima'] }}</small>
-                        <div class="progress mt-2" style="height: 6px;">
+                        <small class="d-block">Pending: {{ $instansi['total_pending'] }} | Diterima: {{ $instansi['total_diterima'] }}</small>
+                        <div class="progress mt-2" style="height: 6px; background: rgba(255,255,255,0.25);">
                             @php
                                 $total = max(1, $instansi['total_pendaftar']);
                                 $acceptedPercent = ($instansi['total_diterima'] / $total) * 100;
@@ -42,11 +42,11 @@
                         </div>
                     </div>
                     <div class="d-flex justify-content-between align-items-center mt-3">
-                        <div class="icon-circle bg-white text-dark">
+                        <div class="icon-circle bg-white text-dark flex-shrink-0 mr-2">
                             <i class="fas fa-user-check fa-lg"></i>
                         </div>
-                        <a href="{{ route('data.pendaftaran') }}" class="stretched-link text-white font-weight-bold">
-                            {{ $instansi['name'] }} <i class="fas fa-arrow-circle-right"></i>
+                        <a href="{{ route('data.pendaftaran') }}" class="stretched-link text-white font-weight-bold text-right" style="line-height: 1.3;">
+                            {{ $instansi['name'] }} <i class="fas fa-arrow-circle-right ml-1"></i>
                         </a>
                     </div>
                 </div>

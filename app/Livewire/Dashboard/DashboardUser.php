@@ -29,6 +29,7 @@ class DashboardUser extends Component
     public $statusDocument;
     public $statusPayment;
     public $hasInstansiPayments;
+    public $hasRegistration = false;
 
     public function mount()
     {
@@ -66,6 +67,7 @@ class DashboardUser extends Component
 
         // Cek apakah user_id ada di Pendaftaran
         $userRegistrations = Pendaftaran::where('user_id', Auth::id())->get();
+        $this->hasRegistration = $userRegistrations->count() > 0;
 
         if ($userRegistrations->count() > 0) {
             // Jika user memiliki lebih dari satu pendaftaran, cek kolom payment

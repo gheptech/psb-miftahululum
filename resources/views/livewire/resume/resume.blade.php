@@ -9,7 +9,7 @@
 <section class="content">
     <div class="container-fluid">
         <div class="row">
-            <div class="col-md-3">
+            <div class="col-12 col-md-4 col-lg-3 mb-3">
                 <div class="card card-info card-outline">
                     <div class="card-body box-profile">
                         <div class="text-center">
@@ -36,12 +36,13 @@
                         </div> --}}
                         <p class="profile-register text-center mt-2">
                             <i class="fas fa-calendar-alt"></i>
-                            {{ __('Register') }} :  
-                            {{ \Carbon\Carbon::parse(
-                                Auth::user()->type == 'user' 
-                                ? Auth::user()->created_at 
-                                : \App\Models\User::find($userId)->created_at
-                            )->locale('id')->translatedFormat('d F Y') }}
+                            {{ __('Terdaftar') }} :  
+                            @php
+                                $registeredAt = Auth::user()->type == 'user'
+                                    ? Auth::user()->created_at
+                                    : \App\Models\User::find($userId)?->created_at;
+                            @endphp
+                            {{ $registeredAt ? \Carbon\Carbon::parse($registeredAt)->locale('id')->translatedFormat('d F Y') : '-' }}
                         </p>
 
                         <!-- Tombol trigger modal -->
@@ -160,7 +161,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-sm-9" id="accordion">
+            <div class="col-12 col-md-8 col-lg-9" id="accordion">
                 <div class="card card-info card-outline card-modern">
                     <a class="d-block w-100" data-toggle="collapse" href="#collapseBiodata">
                         <div class="card-header header-biodata">
@@ -520,14 +521,15 @@
                                                                     data-target="#documentModal"
                                                                     data-filepath="{{ asset('storage/documents/' . $status['file_path']) }}"
                                                                     data-filename="{{ basename($status['file_path']) }}"
-                                                                    data-filetype="{{ pathinfo($status['file_path'], PATHINFO_EXTENSION) }}" class="btn btn-xs btn-icon text-success">
-                                                                    - {{ $status['document']->name }}
+                                                                    data-filetype="{{ pathinfo($status['file_path'], PATHINFO_EXTENSION) }}" class="resume-item-link text-success">
+                                                                    <i class="fas fa-eye mt-1"></i>
+                                                                    <span>{{ $status['document']->name }}</span>
                                                                 </a>
-                                                                @else
-                                                                {{ $status['document']->name }}
+                                                            @else
+                                                                <span class="text-danger resume-item-link"><i class="fas fa-times-circle mt-1"></i><span>{{ $status['document']->name }}</span></span>
                                                             @endif
                                                         </td>
-                                                        <td>
+                                                        <td class="text-right" style="width: 32px;">
                                                             @if($status['status'] == 'Lengkap')
                                                                 <img src="{{ asset('icon/success.png') }}" alt="Dokumen" width="18" height="18">
                                                             @else
@@ -553,7 +555,7 @@
                                 <div class="col-sm-6 mt-3 mt-md-0 instansi-col">
                                     @foreach($documentStatusesByInstansi as $instansiId => $documents)
                                         @if(count($documents) > 0) {{-- hanya tampilkan kalau ada dokumen --}}
-                                            <div class="mb-2 font-weight-bold text-info">{{ \App\Models\Instansi::find($instansiId)->name }}</div>
+                                            <div class="mb-2 font-weight-bold text-info">{{ \App\Models\Instansi::find($instansiId)?->name ?? 'Lembaga' }}</div>
                                             <div class="table-responsive">
                                                 <table class="table table-sm table-borderless w-100">
                                                     <tbody>
@@ -567,14 +569,15 @@
                                                                             data-filepath="{{ asset('storage/documents/' . $document['file_path']) }}"
                                                                             data-filename="{{ basename($document['file_path']) }}"
                                                                             data-filetype="{{ pathinfo($document['file_path'], PATHINFO_EXTENSION) }}" 
-                                                                            class="btn btn-xs btn-icon text-info">
-                                                                            {{ $document['document']->name }}
+                                                                            class="resume-item-link text-info">
+                                                                            <i class="fas fa-eye mt-1"></i>
+                                                                            <span>{{ $document['document']->name }}</span>
                                                                         </a>
                                                                     @else
-                                                                    <span class="text-danger">- {{ $document['document']->name }}</span>
+                                                                        <span class="text-danger resume-item-link"><i class="fas fa-times-circle mt-1"></i><span>{{ $document['document']->name }}</span></span>
                                                                     @endif
                                                                 </td>
-                                                                <td>
+                                                                <td class="text-right" style="width: 32px;">
                                                                     @if($document['status'] == 'Lengkap')
                                                                         <img src="{{ asset('icon/success.png') }}" alt="Dokumen" width="18" height="18">
                                                                     @else
@@ -640,14 +643,15 @@
                                                                     data-target="#documentModal"
                                                                     data-filepath="{{ asset('storage/payments/' . $status['file_path']) }}"
                                                                     data-filename="{{ basename($status['file_path']) }}"
-                                                                    data-filetype="{{ pathinfo($status['file_path'], PATHINFO_EXTENSION) }}" class="btn btn-xs btn-icon text-success">
-                                                                    - {{ $status['payment']->name }}
+                                                                    data-filetype="{{ pathinfo($status['file_path'], PATHINFO_EXTENSION) }}" class="resume-item-link text-success">
+                                                                    <i class="fas fa-eye mt-1"></i>
+                                                                    <span>{{ $status['payment']->name }}</span>
                                                                 </a>
-                                                                @else
-                                                                {{ $status['payment']->name }}
+                                                            @else
+                                                                <span class="text-danger resume-item-link"><i class="fas fa-times-circle mt-1"></i><span>{{ $status['payment']->name }}</span></span>
                                                             @endif
                                                         </td>
-                                                        <td>
+                                                        <td class="text-right" style="width: 32px;">
                                                             @if($status['status'] == 'Lengkap')
                                                                 <img src="{{ asset('icon/success.png') }}" alt="Pembayaran" width="18" height="18">
                                                             @else
@@ -673,7 +677,7 @@
                                 <div class="col-sm-6 mt-3 mt-md-0 instansi-col">
                                     @foreach($paymentStatusesByInstansi as $instansiId => $payments)
                                         @if(count($payments) > 0) {{-- hanya tampilkan kalau ada pembayaran --}}
-                                            <div class="mb-2 font-weight-bold text-info">{{ \App\Models\Instansi::find($instansiId)->name }}</div>
+                                            <div class="mb-2 font-weight-bold text-info">{{ \App\Models\Instansi::find($instansiId)?->name ?? 'Lembaga' }}</div>
                                             <div class="table-responsive">
                                                 <table class="table table-sm table-borderless w-100">
                                                     <tbody>
@@ -687,14 +691,15 @@
                                                                             data-filepath="{{ asset('storage/payments/' . $payment['file_path']) }}"
                                                                             data-filename="{{ basename($payment['file_path']) }}"
                                                                             data-filetype="{{ pathinfo($payment['file_path'], PATHINFO_EXTENSION) }}" 
-                                                                            class="btn btn-xs btn-icon text-info">
-                                                                            {{ $payment['payment']->name }}
+                                                                            class="resume-item-link text-info">
+                                                                            <i class="fas fa-eye mt-1"></i>
+                                                                            <span>{{ $payment['payment']->name }}</span>
                                                                         </a>
                                                                     @else
-                                                                    <span class="text-danger">- {{ $payment['payment']->name }}</span>
+                                                                        <span class="text-danger resume-item-link"><i class="fas fa-times-circle mt-1"></i><span>{{ $payment['payment']->name }}</span></span>
                                                                     @endif
                                                                 </td>
-                                                                <td>
+                                                                <td class="text-right" style="width: 32px;">
                                                                     @if($payment['status'] == 'Lengkap')
                                                                         <img src="{{ asset('icon/success.png') }}" alt="Pembayaran" width="18" height="18">
                                                                     @else

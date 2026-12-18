@@ -10,20 +10,20 @@
     <div class="container-fluid">
         <div class="card">
             <div class="card-header">
-                <div class="row">
+                <div class="row align-items-center">
                     <!-- Filters -->
-                    <div class="col-sm-2 mt-2">
+                    <div class="col-12 col-sm-6 col-md-3 mb-2 mb-md-0">
                         <select wire:model.live="tahunAjaranId" class="form-control form-control-sm">
-                            <option value="">Pilih Tahun Ajaran</option>
+                            <option value="">Semua Tahun Ajaran</option>
                             @foreach($tahunAjarans as $tahunAjaran)
-                                <option value="{{ $tahunAjaran->id }}">{{ $tahunAjaran->name }}</option>
+                                <option value="{{ $tahunAjaran->id }}">{{ $tahunAjaran->name }}{{ $tahunAjaran->status ? ' (Aktif)' : '' }}</option>
                             @endforeach
                         </select>
                     </div>
                     @if(Auth::user()->type == 'adminSystem')
-                    <div class="col-sm-3 mt-2">
+                    <div class="col-12 col-sm-6 col-md-4 mb-2 mb-md-0">
                         <select wire:model.live="instansiId" class="form-control form-control-sm">
-                            <option value="">Pilih Lembaga</option>
+                            <option value="">Semua Lembaga</option>
                             @foreach($instansis as $instansi)
                                 <option value="{{ $instansi->id }}">{{ $instansi->name }}</option>
                             @endforeach
@@ -31,18 +31,18 @@
                     </div>
                     @endif
 
-                    <div class="col-sm-4 mt-2">
+                    <div class="col-12 col-md-5 text-md-right">
                         <div class="btn-group">
                             <button type="button" class="btn btn-sm dropdown-toggle d-flex align-items-center btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 <img src="{{ asset('icon/download-cloud.png') }}" alt="Download" width="18" height="18" class="mr-2">
                                 <span class="text-info">Download Data Pendaftaran</span>
                             </button>
-                            <div class="dropdown-menu">
-                                <a class="dropdown-item badge-hover d-flex align-items-center" wire:click="pendaftaranExcel">
+                            <div class="dropdown-menu dropdown-menu-right">
+                                <a class="dropdown-item badge-hover d-flex align-items-center" href="#" wire:click.prevent="pendaftaranExcel">
                                     <img src="{{ asset('icon/xlsx.png') }}" alt="Excel" width="16" height="16" class="mr-2">
                                     Excel
                                 </a>
-                                <a class="dropdown-item badge-hover d-flex align-items-center" wire:click="pendaftaranPdf">
+                                <a class="dropdown-item badge-hover d-flex align-items-center" href="#" wire:click.prevent="pendaftaranPdf">
                                     <img src="{{ asset('icon/pdf.png') }}" alt="PDF" width="16" height="16" class="mr-2">
                                     PDF
                                 </a>
@@ -53,8 +53,32 @@
             </div>
             
             <div class="card-body">
-                <div class="mb-3" style="display: flex; align-items: center; justify-content: space-between;">
-                    <div class="flex-left">
+                @if (session()->has('error'))
+                    <div class="alert alert-danger-modern alert-dismissible fade show rounded shadow-sm d-flex justify-content-between align-items-center mb-3" role="alert">
+                        <div class="d-flex align-items-center">
+                            <img src="{{ asset('icon/error.png') }}" alt="Error" class="mr-2" width="20" height="20">
+                            <span>{{ session('error') }}</span>
+                        </div>
+                        <button type="button" class="close ml-2" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                @endif
+
+                @if (session()->has('success'))
+                    <div class="alert alert-success-modern alert-dismissible fade show rounded shadow-sm d-flex justify-content-between align-items-center mb-3" role="alert">
+                        <div class="d-flex align-items-center">
+                            <img src="{{ asset('icon/success.png') }}" alt="Success" class="mr-2" width="20" height="20">
+                            <span>{{ session('success') }}</span>
+                        </div>
+                        <button type="button" class="close ml-2" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                @endif
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 8px;">
+                    <div>
                         <select wire:model.live='perPage' class="form-control form-control-sm">
                             <option value="5">5</option>
                             <option value="10">10</option>
@@ -63,8 +87,8 @@
                             <option value="100">100</option>
                         </select>
                     </div>
-                    <div class="flex-right">
-                        <input wire:model.live.debounce.300ms="search" type="text" placeholder="Search" class="form-control form-control-sm">
+                    <div style="min-width: 200px; flex: 0 1 280px;">
+                        <input wire:model.live.debounce.300ms="search" type="search" placeholder="Cari no daftar / nama santri..." class="form-control form-control-sm">
                     </div>
                 </div>
 
@@ -208,39 +232,6 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @if (session()->has('error')) 
-                                {{-- <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                    <i class="fas fa-exclamation-triangle"></i> {{ session('error') }}
-                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div> --}}
-                                <div class="alert alert-danger-modern alert-dismissible fade show rounded shadow-sm d-flex justify-content-between align-items-center" role="alert">
-                                    <div class="d-flex align-items-center">
-                                        <img src="{{ asset('icon/error.png') }}" alt="Error" class="mr-2" width="20" height="20">
-                                        <span>{{ session('error') }}</span>
-                                    </div>
-                                    <button type="button" class="close ml-2" data-dismiss="alert" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                            @endif
-
-                            @if (session()->has('success')) 
-                                {{-- <div class="alert alert-success"> 
-                                    {{ session('success') }} 
-                                </div>  --}}
-                                <div class="alert alert-success-modern alert-dismissible fade show rounded shadow-sm d-flex justify-content-between align-items-center" role="alert">
-                                    <div class="d-flex align-items-center">
-                                        <img src="{{ asset('icon/success.png') }}" alt="Success" class="mr-2" width="20" height="20">
-                                        <span>{{ session('success') }} </span>
-                                    </div>
-                                    <button type="button" class="close ml-2" data-dismiss="alert" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                            @endif
-
                             @forelse ($pendaftarans as $index => $pendaftaran)
                                 <tr>
                                     <td>{{ ($pendaftarans->currentPage() - 1) * $pendaftarans->perPage() + $index + 1 }}.</td>
@@ -370,7 +361,7 @@
     </div>
 
     <!-- Modal Tambah/Edit Catatan -->
-    <div class="modal fade" id="catatanModal" tabindex="-1" role="dialog" aria-labelledby="catatanModalLabel" aria-hidden="true">
+    <div wire:ignore.self class="modal fade" id="catatanModal" tabindex="-1" role="dialog" aria-labelledby="catatanModalLabel" aria-hidden="true">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">

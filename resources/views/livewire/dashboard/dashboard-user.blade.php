@@ -18,13 +18,13 @@
                 
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-condensed table-sm table-hover">
+                        <table class="table table-condensed table-sm table-hover mb-0">
                             <thead>
                                 <tr>
-                                    <th>#</th>
+                                    <th style="width: 40px;">#</th>
                                     <th>DATA</th>
-                                    <th>STATUS</th>
-                                    <th style="width:15%">PILIHAN</th>
+                                    <th style="width: 160px;">STATUS</th>
+                                    <th style="width: 160px;">PILIHAN</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -38,13 +38,13 @@
                                             <span class="badge badge-danger">Belum Lengkap</span>
                                         @endif
                                     </td>
-                                    <td>
+                                    <td class="text-nowrap">
                                         <a href="{{ route('form.biodata') }}" class="btn btn-xs btn-primary"><i class="fa fa-edit"></i> Data Santri</a>
                                     </td>
                                 </tr>
                                 <tr>
                                     <td class="text-bold">2.</td>
-                                    <td><strong>DATA AKADEMIK</strong> <span class="font-italic text-muted">- Lengkapi biodata santri terlebih dahulu untuk mengisi data akademik!</span></td>
+                                    <td><strong>DATA AKADEMIK</strong> <span class="font-italic text-muted d-block d-md-inline">- Lengkapi biodata santri terlebih dahulu untuk mengisi data akademik!</span></td>
                                     <td>
                                         @if ($hasAkademik)
                                             <span class="badge badge-success">Lengkap</span>
@@ -52,13 +52,13 @@
                                             <span class="badge badge-danger">Belum Lengkap</span>
                                         @endif
                                     </td>
-                                    <td>
+                                    <td class="text-nowrap">
                                         <a href="{{ route('form.akademik') }}" class="btn btn-xs btn-primary @if(!$hasBiodata) disabled @endif"><i class="fa fa-edit"></i> Data Akademik</a>
                                     </td>
                                 </tr>
                                 <tr>
                                     <td class="text-bold">3.</td>
-                                    <td><strong>DATA ORANG TUA</strong> <span class="font-italic text-muted">- Lengkapi biodata santri dan data akademik terlebih dahulu untuk mengisi data orang tua!</span></td>
+                                    <td><strong>DATA ORANG TUA</strong> <span class="font-italic text-muted d-block d-md-inline">- Lengkapi biodata santri dan data akademik terlebih dahulu untuk mengisi data orang tua!</span></td>
                                     <td>
                                         @if ($hasOrangTua)
                                             <span class="badge badge-success">Lengkap</span>
@@ -66,13 +66,13 @@
                                             <span class="badge badge-danger">Belum Lengkap</span>
                                         @endif
                                     </td>
-                                    <td>
+                                    <td class="text-nowrap">
                                         <a href="{{ route('form.orang-tua') }}" class="btn btn-xs btn-primary @if(!$hasAkademik) disabled @endif"><i class="fa fa-edit"></i> Data Orang Tua</a>
                                     </td>
                                 </tr>
                                 <tr>
                                     <td class="text-bold">4.</td>
-                                    <td><strong>DOKUMEN UMUM</strong> <span class="font-italic text-muted">- Lengkapi biodata santri, data akademik dan data orang tua terlebih dahulu untuk upload dokumen!</span></td>
+                                    <td><strong>DOKUMEN UMUM</strong> <span class="font-italic text-muted d-block d-md-inline">- Lengkapi biodata santri, data akademik dan data orang tua terlebih dahulu untuk upload dokumen!</span></td>
                                     <td>
                                         @if ($statusDocument == 'Lengkap')
                                             <span class="badge badge-success">{{ $statusDocument }}</span>
@@ -80,26 +80,32 @@
                                             <span class="badge badge-danger">{{ $statusDocument }}</span>
                                         @endif
                                     </td>
-                                    <td>
+                                    <td class="text-nowrap">
                                         <a href="{{ route('form.document-upload') }}" class="btn btn-xs btn-primary @if(!$hasOrangTua) disabled @endif"><i class="fa fa-upload"></i> Upload</a>
                                     </td>
                                 </tr>
                                 <tr>
                                     <td class="text-bold">5.</td>
                                     <td>
-                                        <strong>BUKTI PEMBAYARAN</strong> <span class="font-italic text-muted">- Upload bukti pembayaran di menu RESUME di masing-masing lembaga yang anda daftar!</span>
+                                        <strong>BUKTI PEMBAYARAN</strong> <span class="font-italic text-muted d-block d-md-inline">- Upload bukti pembayaran saat mendaftar lembaga atau melalui menu RESUME masing-masing lembaga!</span>
                                     </td>
                                     <td>
                                         @if ($statusPayment == 'Lengkap')
                                             <span class="badge badge-success">{{ $statusPayment }}</span>
+                                        @elseif (!$hasRegistration && !$hasInstansiPayments)
+                                            <span class="badge badge-secondary">Menunggu Pilih Lembaga</span>
                                         @else
                                             <span class="badge badge-danger">{{ $statusPayment }}</span>
                                         @endif
                                     </td>
-                                    <td>
+                                    <td class="text-nowrap">
                                         @if($hasInstansiPayments && $hasOrangTua)
                                             <a href="{{ route('form.payment-upload') }}" class="btn btn-xs btn-primary">
                                                 <i class="fa fa-upload"></i> Upload
+                                            </a>
+                                        @elseif($hasRegistration)
+                                            <a href="{{ route('resume.santri', ['userId' => Auth::id(), 'open' => 'payment']) }}" class="btn btn-xs btn-outline-primary">
+                                                <i class="fa fa-folder-open"></i> Lihat di Resume
                                             </a>
                                         @endif
                                     </td>
@@ -107,7 +113,7 @@
                             </tbody>
                             <tfoot>
                                 <tr>
-                                    <td colspan="4" class="text-center">
+                                    <td colspan="4" class="text-center p-3">
                                         <a href="{{ route('pendaftaran') }}" class="btn btn-success btn-block badge-hover @if(!$hasBiodata || !$hasOrangTua || !$hasAkademik) disabled @endif">DAFTAR SEKARANG</a>
                                     </td>
                                 </tr>
